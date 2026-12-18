@@ -2247,7 +2247,7 @@
           }
         }
 
-        const myAce = run && run.party && run.party[0] ? run.party[0] : (previewFive && previewFive[0] ? previewFive[0] : null);
+        const myAce = (typeof run !== 'undefined' && run && run.party && run.party[0]) ? run.party[0] : { id: (typeof starterId === 'number' ? starterId : 4), name: (typeof DEX !== 'undefined' && typeof starterId === 'number' && DEX[starterId] ? DEX[starterId].name : '파이리') };
         const myRef = mp.playersRef.child(mp.pid);
         await myRef.set({
           nick,
