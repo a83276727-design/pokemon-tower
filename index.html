@@ -87,6 +87,7 @@
         <button id="btn-bag-open" type="button" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-amber-200 font-bold transition">🎒 가방 <span id="hdr-bag-cnt">0</span></button>
         <button id="btn-mp-open" type="button" class="px-2.5 py-1 rounded-full bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/70 text-white font-bold transition">🌐 온라인 멀티</button>
         <button id="btn-full-auto" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold transition">🤖 완전자동 OFF</button>
+        <button id="btn-recover" type="button" title="멈췄거나 오류 시 현재 층 전투를 다시 이어갑니다" class="px-2.5 py-1 rounded-full bg-sky-600/80 hover:bg-sky-500 border border-sky-400/70 text-white font-bold transition">▶ 재개/복구</button>
         <button id="btn-mute" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition">🔊 효과음</button>
       </div>
     </header>
@@ -1523,6 +1524,7 @@
       let best = usable[0], bestS = -999;
       for (const mk of usable) {
         const mv = MOVES[mk];
+        if (!mv) continue;
         let s = 0;
         if (mv.cat === 'status') {
           const hpRatio = actor.hp / actor.maxHp;
@@ -1614,7 +1616,21 @@
       btLog(`${floor}층 자동 전투 시작! (상대 ${enemyParty.length}마리)`, 'text-amber-300 font-bold');
       await pauseableWait(900);
 
+      let btTurns = 0;
       while (!run.abort) {
+        btTurns += 1;
+        if (btTurns > 160) {
+          btLog('⚠ 전투가 너무 길어져 현재 층을 다시 시작합니다.', 'text-amber-300 font-bold');
+          await pauseableWait(500);
+          playStairClimb(floor, () => startFloorBattle(floor));
+          return;
+        }
+        if (!run.party[pIdx] || !enemyParty[eIdx]) {
+          btLog('⚠ 포켓몬 정보 오류 — 현재 층을 다시 시작합니다.', 'text-rose-300 font-bold');
+          await pauseableWait(500);
+          playStairClimb(floor, () => startFloorBattle(floor));
+          return;
+        }
         const p = run.party[pIdx];
         const e = enemyParty[eIdx];
         const pSpd = p.stats.spe * (p.status === 'par' ? 0.5 : 1) * (p.item === 'scarf' ? 1.5 : 1);
@@ -3239,7 +3255,15 @@
       gLog(`⚡ ${gymFloorNum}층 ${leaderName}과(와) 6vs6 랜덤 1:1 릴레이 시작! (HP 3배)`, 'text-violet-300 font-black');
       await pauseableWait(900);
 
+      let gymTurns = 0;
       while (true) {
+        gymTurns += 1;
+        if (gymTurns > 320 || !team[aIdx] || !gymTeam[eIdx]) {
+          gLog('⚠ 관장전 진행 안전 복구: 현재 층 준비 화면으로 돌아갑니다.', 'text-amber-300 font-bold');
+          mp.isRunningHostGym = false;
+          openGymPrep(floorNum);
+          return;
+        }
         const p = team[aIdx];
         const e = gymTeam[eIdx];
         const pSpd = p.stats.spe * (p.status === 'par' ? 0.5 : 1) * (p.item === 'scarf' ? 1.5 : 1);
@@ -3433,7 +3457,44 @@
         }
       }
     });
-    document.getElementById('btn-mute').addEventListener('click', (e) => {
+    document.getElementById('btn-recover').addEventListener('click', () => {
+      sfxClick();
+      if (isPaused) {
+        isPaused = false;
+        const pb = document.getElementById('btn-pause');
+        if (pb) pb.textContent = '⏸';
+      }
+      if (!run) {
+        showScreen('start');
+        return;
+      }
+      const inBattle = !document.getElementById('screen-battle').classList.contains('hidden');
+      const inClimb = !document.getElementById('screen-climb').classList.contains('hidden');
+      const inGym = !document.getElementById('screen-gym').classList.contains('hidden');
+      const inGymPrep = !document.getElementById('screen-gym-prep').classList.contains('hidden');
+      if (inBattle || inClimb) {
+        run.abort = true;
+        setTimeout(() => {
+          run.abort = false;
+          if (run.floor > 0 && run.floor % 10 === 0) openGymPrep(run.floor);
+          else startFloorBattle(run.floor || 1);
+        }, 80);
+      } else if (inGym) {
+        mp.isRunningHostGym = false;
+        openGymPrep(gymFloorNum || run.floor || 10);
+      } else if (inGymPrep) {
+        if (mp.connected && mp.isHost) {
+          startHostMpGymBattle(gymFloorNum || run.floor || 10);
+        } else if (!mp.connected && gymPicks.length >= Math.min(getGymPicksRequired(), run.party.length)) {
+          startGymBattle();
+        } else {
+          renderGymPrep();
+        }
+      } else if (!document.getElementById('screen-scout').classList.contains('hidden')) {
+        proceedAfterScout();
+      }
+    });
+        document.getElementById('btn-mute').addEventListener('click', (e) => {
       isMuted = !isMuted;
       e.target.textContent = isMuted ? '🔇 음소거' : '🔊 효과음';
     });
