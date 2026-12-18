@@ -88,6 +88,7 @@
         <button id="btn-auth-open" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-500 text-amber-200 font-bold transition">👤 로그인</button>
         <button id="btn-bag-open" type="button" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-amber-200 font-bold transition">🎒 가방 <span id="hdr-bag-cnt">0</span></button>
         <button id="btn-mp-open" type="button" class="px-2.5 py-1 rounded-full bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/70 text-white font-bold transition">🌐 온라인 멀티</button>
+        <button id="btn-manual-mode" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold transition">🎮 수동모드 OFF</button>
         <button id="btn-full-auto" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold transition">🤖 완전자동 OFF</button>
         <button id="btn-recover" type="button" title="멈췄거나 오류 시 현재 층 전투를 다시 이어갑니다" class="px-2.5 py-1 rounded-full bg-sky-600/80 hover:bg-sky-500 border border-sky-400/70 text-white font-bold transition">▶ 재개/복구</button>
         <button id="btn-mute" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition">🔊 효과음</button>
@@ -184,7 +185,7 @@
               <div class="h-3 bg-slate-700 rounded-full overflow-hidden">
                 <div id="bt-p-hp-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width:100%"></div>
               </div>
-              <div id="bt-p-stats" class="text-[10px] text-slate-300 font-mono leading-tight"></div>
+              <div id="bt-p-stats" class="text-[11px] text-slate-200 font-mono font-semibold leading-tight"></div>
             </div>
           </div>
           <div id="bt-p-moves" class="grid grid-cols-2 gap-1 text-[10px]"></div>
@@ -210,7 +211,7 @@
               <div class="h-3 bg-slate-700 rounded-full overflow-hidden">
                 <div id="bt-e-hp-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width:100%"></div>
               </div>
-              <div id="bt-e-stats" class="text-[10px] text-slate-300 font-mono leading-tight"></div>
+              <div id="bt-e-stats" class="text-[11px] text-slate-200 font-mono font-semibold leading-tight"></div>
             </div>
           </div>
           <div id="bt-e-moves" class="grid grid-cols-2 gap-1 text-[10px]"></div>
@@ -218,6 +219,15 @@
       </div>
 
       <!-- Battle Log -->
+      <div id="bt-manual-panel" class="hidden bg-gradient-to-b from-amber-950/80 to-slate-900 border-2 border-amber-400/70 rounded-xl p-3 space-y-2.5 shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <span id="bt-manual-title" class="text-xs font-black text-amber-300">🎮 수동 명령: 기술 또는 교체를 선택하세요!</span>
+          <button id="btn-manual-switch-toggle" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/80 hover:bg-sky-400 text-slate-950 text-[11px] font-black transition">🔄 포켓몬 교체</button>
+        </div>
+        <div id="bt-manual-moves" class="grid grid-cols-2 gap-2"></div>
+        <div id="bt-manual-switches" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+
       <div class="bg-slate-900/80 border border-slate-700/70 rounded-xl p-2.5 space-y-1.5">
         <div class="text-[10px] font-black text-sky-300 px-0.5">대기 포켓몬 (나머지 5마리 · 실시간 HP)</div>
         <div id="bt-bench-party" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
@@ -455,6 +465,35 @@
     </div>
   </div>
 
+  <!-- MODAL: Ask Switch on Enemy Faint -->
+  <div id="modal-switch" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border-2 border-sky-400/80 rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-4 shadow-2xl">
+      <div class="text-center space-y-1">
+        <span class="px-2 py-0.5 rounded-full bg-sky-500 text-slate-950 text-[10px] font-black">교체 선택</span>
+        <h3 class="text-lg font-black text-white">포켓몬을 교체하시겠습니까?</h3>
+        <p id="sw-desc" class="text-xs text-slate-300"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 items-center">
+        <div class="rounded-xl p-2.5 bg-slate-800 border border-sky-400/50 text-center space-y-1">
+          <div class="text-[10px] font-bold text-sky-300">현재 내 포켓몬</div>
+          <div id="sw-my-sp" class="w-16 h-16 mx-auto"></div>
+          <div id="sw-my-name" class="text-xs font-black text-white"></div>
+          <div id="sw-my-boost" class="text-[10px] text-amber-300 font-bold"></div>
+        </div>
+        <div class="rounded-xl p-2.5 bg-slate-800 border border-rose-400/50 text-center space-y-1">
+          <div class="text-[10px] font-bold text-rose-300">상대 다음 포켓몬</div>
+          <div id="sw-en-sp" class="w-16 h-16 mx-auto"></div>
+          <div id="sw-en-name" class="text-xs font-black text-white"></div>
+          <div id="sw-en-types" class="flex justify-center gap-1 flex-wrap"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-sw-yes" type="button" class="py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm transition shadow">예 (유리한 포켓몬)</button>
+        <button id="btn-sw-no" type="button" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white font-black text-sm transition">아니오 (버프 유지)</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Cloud Account Login / Sign Up -->
   <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-emerald-400/70 rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-4 shadow-2xl">
@@ -615,6 +654,8 @@
     let speedMult = 1;
     let isPaused = false;
     let isFullAuto = false;
+    let isManualMode = false;
+    let pendingManualResolve = null;
 
     function vibrate(pattern) {
       try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pattern); } catch (e) {}
@@ -1453,7 +1494,7 @@
                 ${isPartner ? '<span class="px-1.5 py-0.5 rounded-full bg-indigo-500 text-white text-[9px] font-black shrink-0">고정</span>' : '<span class="text-[10px] font-mono text-slate-400">Lv.5</span>'}
               </div>
               <div class="flex gap-1 mt-1">${typeBadges(m.types)}</div>
-              <div class="text-[9px] text-slate-300 font-mono mt-1 leading-tight">${statsLine(m.stats)}</div>
+              <div class="text-[11px] text-slate-200 font-mono font-semibold mt-1 leading-tight">${statsLine(m.stats)}</div>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-1 text-[10px]">
@@ -1599,13 +1640,25 @@
       });
     }
 
+    function moveCatBadge(mv) {
+      if (!mv) return '';
+      if (mv.cat === 'spa') return '<span class="px-1 rounded text-[8px] font-black bg-sky-500/25 border border-sky-400/50 text-sky-300 shrink-0">특수</span>';
+      if (mv.cat === 'status') return '<span class="px-1 rounded text-[8px] font-black bg-purple-500/25 border border-purple-400/50 text-purple-300 shrink-0">변화</span>';
+      return '<span class="px-1 rounded text-[8px] font-black bg-orange-500/25 border border-orange-400/50 text-orange-300 shrink-0">물리</span>';
+    }
+    function moveCatKo(mv) {
+      if (!mv) return '';
+      return mv.cat === 'spa' ? '특수' : (mv.cat === 'status' ? '변화' : '물리');
+    }
+
     function moveBadgeHTML(mon, mk) {
       ensurePP(mon);
+      const mv = MOVES[mk];
       const cur = mon.pp[mk];
       const mx = mon.maxPp[mk];
       const empty = cur <= 0;
       return `<div class="px-1.5 py-0.5 rounded border flex items-center justify-between gap-1 ${empty ? 'bg-rose-950/50 border-rose-500/40 text-rose-300/70 line-through' : 'bg-slate-800 border-slate-700 text-slate-200'}">
-        <span class="truncate">${MOVES[mk] ? MOVES[mk].name : mk}</span>
+        <span class="flex items-center gap-1 min-w-0">${moveCatBadge(mv)}<span class="truncate">${mv ? mv.name : mk}</span></span>
         <span class="font-mono text-[9px] shrink-0 ${empty ? 'text-rose-400 font-black' : (cur <= 1 ? 'text-amber-300 font-bold' : 'text-slate-400')}">${cur}/${mx}</span>
       </div>`;
     }
@@ -1635,7 +1688,7 @@
             const stab = actor.types.includes(mv.type) ? 1.5 : 1;
             const accFactor = (mv.acc || 100) / 100;
             // Strongly reward super-effective (2x/4x) moves!
-            const effBonus = eff >= 4 ? 2.4 : eff >= 2 ? 1.7 : eff < 1 ? 0.5 : 1.0;
+            const effBonus = eff >= 4 ? 3.2 : eff >= 2 ? 2.3 : eff < 1 ? 0.35 : 1.0;
             s = mv.pwr * eff * effBonus * stab * accFactor;
             if (mv.priority && target.hp < target.maxHp * 0.28) s *= 1.35;
           }
@@ -1712,6 +1765,239 @@
       el.innerHTML = cards.join('');
     }
 
+    function hasEffectiveAttack(mon, target) {
+      if (!mon || !target) return true;
+      ensurePP(mon);
+      return (mon.moves || []).some(mk => {
+        const mv = MOVES[mk];
+        if (!mv || mv.cat === 'status') return false;
+        if ((mon.pp[mk] || 0) <= 0) return false;
+        return getEff(mv.type, target.types || []) > 0;
+      });
+    }
+
+    function pickEffectiveIndex(party, enemy, excludeIdx = -1) {
+      let bestIdx = -1, bestScore = -999;
+      for (let i = 0; i < party.length; i++) {
+        const m = party[i];
+        if (!m || m.hp <= 0 || i === excludeIdx) continue;
+        if (!hasEffectiveAttack(m, enemy)) continue;
+        const sc = matchupScore(m, enemy);
+        if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+      }
+      return bestIdx;
+    }
+
+    function matchupScore(cand, enemy) {
+      if (!cand || !enemy) return 0;
+      let off = 1;
+      for (const t of (cand.types || [])) {
+        off = Math.max(off, getEff(t, enemy.types || []));
+      }
+      for (const mk of (cand.moves || [])) {
+        const mv = MOVES[mk];
+        if (mv && mv.cat !== 'status') off = Math.max(off, getEff(mv.type, enemy.types || []));
+      }
+      let defRisk = 1;
+      for (const et of (enemy.types || [])) {
+        defRisk = Math.max(defRisk, getEff(et, cand.types || []));
+      }
+      return off * 2.2 - defRisk * 1.1;
+    }
+
+    function pickBestMatchupIndex(party, enemy, excludeIdx = -1) {
+      let bestIdx = -1, bestScore = -999;
+      for (let i = 0; i < party.length; i++) {
+        const m = party[i];
+        if (!m || m.hp <= 0 || i === excludeIdx) continue;
+        const sc = matchupScore(m, enemy) + Math.random() * 0.05;
+        if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+      }
+      return bestIdx;
+    }
+
+    function askSwitchChoice(myMon, enemyMon) {
+      return new Promise(resolve => {
+        const totalBoost = Object.values(myMon.boosts || {}).reduce((a, b) => a + b, 0);
+        const modal = document.getElementById('modal-switch');
+        const btnYes = document.getElementById('btn-sw-yes');
+        const btnNo = document.getElementById('btn-sw-no');
+        document.getElementById('sw-desc').textContent = `상대는 [${enemyMon.name}]을(를) 내보내려 합니다. 교체할까요?`;
+        document.getElementById('sw-my-sp').innerHTML = spriteHTML(myMon);
+        document.getElementById('sw-my-name').textContent = `${myMon.name} (Lv.${myMon.lv})`;
+        const bEl = document.getElementById('sw-my-boost');
+        if (totalBoost > 0) {
+          bEl.textContent = `✨ 버프 +${totalBoost} 누적 중!`;
+        } else {
+          bEl.textContent = '누적 버프 없음';
+        }
+        document.getElementById('sw-en-sp').innerHTML = spriteHTML(enemyMon);
+        document.getElementById('sw-en-name').textContent = `${enemyMon.name} (Lv.${enemyMon.lv})`;
+        document.getElementById('sw-en-types').innerHTML = typeBadges(enemyMon.types);
+        modal.classList.remove('hidden');
+
+        const done = (yes) => {
+          btnYes.removeEventListener('click', onYes);
+          btnNo.removeEventListener('click', onNo);
+          modal.classList.add('hidden');
+          resolve(yes);
+        };
+        const onYes = () => { sfxClick(); done(true); };
+        const onNo = () => { sfxClick(); done(false); };
+        btnYes.addEventListener('click', onYes);
+        btnNo.addEventListener('click', onNo);
+
+        if (isFullAuto) {
+          // Keep active mon if buffed & not heavily disadvantaged; else switch to best matchup!
+          const curScore = matchupScore(myMon, enemyMon);
+          const autoYes = (totalBoost <= 0) || (curScore < 1.2);
+          setTimeout(() => { if (!modal.classList.contains('hidden')) done(autoYes); }, Math.max(300, Math.round(700 / speedMult)));
+        }
+      });
+    }
+
+    function updateModeButtonsUI() {
+      const mb = document.getElementById('btn-manual-mode');
+      const ab = document.getElementById('btn-full-auto');
+      if (mb) {
+        mb.textContent = isManualMode ? '🎮 수동모드 ON' : '🎮 수동모드 OFF';
+        mb.className = isManualMode
+          ? 'px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 border border-amber-300 font-black transition shadow'
+          : 'px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold transition';
+      }
+      if (ab) {
+        ab.textContent = isFullAuto ? '🤖 완전자동 ON' : '🤖 완전자동 OFF';
+        ab.className = isFullAuto
+          ? 'px-2.5 py-1 rounded-full bg-emerald-400 text-slate-950 border border-emerald-300 font-black transition shadow'
+          : 'px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold transition';
+      }
+    }
+
+    function promptManualTurn(mon, enemy, party, activeIdx) {
+      return new Promise(resolve => {
+        ensurePP(mon);
+        const panel = document.getElementById('bt-manual-panel');
+        const title = document.getElementById('bt-manual-title');
+        const mvBox = document.getElementById('bt-manual-moves');
+        const swBox = document.getElementById('bt-manual-switches');
+        const swBtn = document.getElementById('btn-manual-switch-toggle');
+        if (!panel || !mvBox || !swBox) { resolve({ type: 'move', key: chooseAIMove(mon, enemy) }); return; }
+
+        panel.classList.remove('hidden');
+        mvBox.classList.remove('hidden');
+        swBox.classList.add('hidden');
+        if (title) title.textContent = `🎮 ${mon.name}의 차례! 기술 또는 교체 선택`;
+        if (swBtn) {
+          swBtn.classList.remove('hidden');
+          swBtn.textContent = '🔄 포켓몬 교체';
+        }
+
+        const done = (choice) => {
+          pendingManualResolve = null;
+          panel.classList.add('hidden');
+          resolve(choice);
+        };
+        pendingManualResolve = done;
+
+        // Render moves
+        mvBox.innerHTML = '';
+        const usable = (mon.moves || []).filter(mk => (mon.pp[mk] || 0) > 0);
+        const displayMoves = usable.length ? mon.moves : ['struggle'];
+        displayMoves.forEach(mk => {
+          const mv = MOVES[mk];
+          if (!mv) return;
+          const cur = mk === 'struggle' ? 999 : (mon.pp[mk] || 0);
+          const mx = mk === 'struggle' ? 999 : (mon.maxPp[mk] || getMoveMaxPP(mk));
+          const eff = mv.cat === 'status' ? 1 : getEff(mv.type, enemy.types || []);
+          const effTxt = mv.cat === 'status' ? '' : (eff >= 2 ? ' · 효과굉장!' : eff === 0 ? ' · 무효' : eff < 1 ? ' · 반감' : '');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.disabled = cur <= 0;
+          b.className = `text-left rounded-xl p-2.5 border-2 transition ${
+            cur <= 0 ? 'bg-slate-900 border-slate-800 opacity-40 cursor-not-allowed' :
+            eff >= 2 ? 'bg-emerald-950/70 border-emerald-400 hover:bg-emerald-900/60' :
+            'bg-slate-800 border-slate-600 hover:border-amber-400'
+          }`;
+          b.innerHTML = `<div class="flex items-center justify-between gap-1">
+              <span class="flex items-center gap-1 min-w-0">${moveCatBadge(mv)}<span class="font-black text-xs text-white truncate">${mv.name}</span></span>
+              <span class="text-[10px] font-mono text-amber-300 shrink-0">${mk === 'struggle' ? '∞' : `${cur}/${mx}`}</span>
+            </div>
+            <div class="text-[10px] text-slate-300 mt-0.5">${TYPE_META[mv.type].ko}${mv.pwr ? ` · 위력 ${mv.pwr}` : ' · 보조'}${effTxt}</div>`;
+          b.addEventListener('click', () => { sfxClick(); done({ type: 'move', key: mk }); });
+          mvBox.appendChild(b);
+        });
+
+        // Render switchable alive teammates
+        swBox.innerHTML = '';
+        party.forEach((m, idx) => {
+          if (!m || idx === activeIdx || m.hp <= 0) return;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'text-left rounded-xl p-2 border-2 border-sky-400/60 bg-slate-800 hover:bg-sky-900/40 transition flex items-center gap-2';
+          b.innerHTML = `<div class="w-10 h-10 shrink-0">${spriteHTML(m)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="font-black text-[11px] text-white truncate">${m.name}</div>
+              <div class="text-[9px] font-mono text-emerald-300">HP ${m.hp}/${m.maxHp}</div>
+              <div class="flex gap-0.5 mt-0.5 flex-wrap">${typeBadges(m.types)}</div>
+            </div>`;
+          b.addEventListener('click', () => { sfxClick(); done({ type: 'switch', idx }); });
+          swBox.appendChild(b);
+        });
+
+        if (swBtn) {
+          swBtn.onclick = () => {
+            sfxClick();
+            const showSw = swBox.classList.contains('hidden');
+            swBox.classList.toggle('hidden', !showSw);
+            mvBox.classList.toggle('hidden', showSw);
+            swBtn.textContent = showSw ? '⚔ 기술로 돌아가기' : '🔄 포켓몬 교체';
+          };
+        }
+      });
+    }
+
+    function promptManualSwitchOnly(party, enemy, excludeIdx = -1, labelTxt = '다음에 내보낼 포켓몬을 선택하세요!') {
+      return new Promise(resolve => {
+        const alive = party.map((m, i) => ({ m, i })).filter(x => x.m && x.m.hp > 0 && x.i !== excludeIdx);
+        if (!alive.length) { resolve(-1); return; }
+        if (alive.length === 1) { resolve(alive[0].i); return; }
+        const panel = document.getElementById('bt-manual-panel');
+        const title = document.getElementById('bt-manual-title');
+        const mvBox = document.getElementById('bt-manual-moves');
+        const swBox = document.getElementById('bt-manual-switches');
+        const swBtn = document.getElementById('btn-manual-switch-toggle');
+        if (!panel || !swBox) { resolve(pickBestMatchupIndex(party, enemy, excludeIdx)); return; }
+
+        panel.classList.remove('hidden');
+        mvBox.classList.add('hidden');
+        swBox.classList.remove('hidden');
+        if (swBtn) swBtn.classList.add('hidden');
+        if (title) title.textContent = `🔄 ${labelTxt}`;
+
+        const done = (idx) => {
+          pendingManualResolve = null;
+          panel.classList.add('hidden');
+          resolve(idx);
+        };
+        pendingManualResolve = () => done(pickBestMatchupIndex(party, enemy, excludeIdx));
+
+        swBox.innerHTML = '';
+        alive.forEach(({ m, i }) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'text-left rounded-xl p-2 border-2 border-amber-400/70 bg-slate-800 hover:bg-amber-900/30 transition flex items-center gap-2';
+          b.innerHTML = `<div class="w-10 h-10 shrink-0">${spriteHTML(m)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="font-black text-[11px] text-white truncate">${m.name}</div>
+              <div class="text-[9px] font-mono text-emerald-300">HP ${m.hp}/${m.maxHp}</div>
+              <div class="flex gap-0.5 mt-0.5 flex-wrap">${typeBadges(m.types)}</div>
+            </div>`;
+          b.addEventListener('click', () => { sfxClick(); done(i); });
+          swBox.appendChild(b);
+        });
+      });
+    }
+
     // ===================== 1v1 AUTO BATTLE LOOP =====================
     async function startFloorBattle(floor) {
       run.floor = floor;
@@ -1747,8 +2033,13 @@
       await pauseableWait(900);
 
       let btTurns = 0;
+      let btStallTurns = 0;
+      let btLastPair = '';
       while (!run.abort) {
         btTurns += 1;
+        const curPair = `${pIdx}-${eIdx}`;
+        if (curPair === btLastPair) btStallTurns += 1;
+        else { btLastPair = curPair; btStallTurns = 0; }
         if (btTurns > 160) {
           btLog('⚠ 전투가 너무 길어져 현재 층을 다시 시작합니다.', 'text-amber-300 font-bold');
           await pauseableWait(500);
@@ -1760,6 +2051,32 @@
           await pauseableWait(500);
           playStairClimb(floor, () => startFloorBattle(floor));
           return;
+        }
+        // Smart auto-switch if active player mon cannot hit enemy (0x immunity) or stalemate drags on (8+ turns)
+        if (!isManualMode && !hasEffectiveAttack(run.party[pIdx], enemyParty[eIdx])) {
+          const effIdx = pickEffectiveIndex(run.party, enemyParty[eIdx], pIdx);
+          if (effIdx >= 0) {
+            run.party[pIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            pIdx = effIdx;
+            btStallTurns = 0;
+            btLastPair = `${pIdx}-${eIdx}`;
+            setBanner('bt-banner-text', `🔄 공격 무효 상성! ${run.party[pIdx].name}(으)로 교체!`, 'text-sky-300');
+            btLog(`내 공격기가 모두 무효 상성이라 ${run.party[pIdx].name}(으)로 눈치껏 교체했다!`, 'text-sky-300 font-bold');
+            renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
+            await pauseableWait(620);
+          }
+        } else if (!isManualMode && btStallTurns >= 8) {
+          const altIdx = pickBestMatchupIndex(run.party, enemyParty[eIdx], pIdx);
+          if (altIdx >= 0) {
+            run.party[pIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            pIdx = altIdx;
+            btStallTurns = 0;
+            btLastPair = `${pIdx}-${eIdx}`;
+            setBanner('bt-banner-text', `⚡ 교착 상태! ${run.party[pIdx].name}(으)로 교체!`, 'text-amber-300');
+            btLog(`서로 공방이 길어져 ${run.party[pIdx].name}(으)로 눈치껏 교체했다!`, 'text-amber-300 font-bold');
+            renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
+            await pauseableWait(620);
+          }
         }
         const p = run.party[pIdx];
         const e = enemyParty[eIdx];
@@ -1788,7 +2105,24 @@
             await pauseableWait(650);
             continue;
           }
-          const mk = chooseAIMove(att, def);
+          let mk;
+          if (side === 'p' && isManualMode) {
+            const act = await promptManualTurn(att, def, run.party, pIdx);
+            if (act && act.type === 'switch' && run.party[act.idx] && run.party[act.idx].hp > 0) {
+              run.party[pIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+              pIdx = act.idx;
+              btStallTurns = 0;
+              btLastPair = `${pIdx}-${eIdx}`;
+              setBanner('bt-banner-text', `🔄 ${run.party[pIdx].name}(으)로 직접 교체!`, 'text-sky-300');
+              btLog(`직접 ${run.party[pIdx].name}(으)로 교체했다!`, 'text-sky-300 font-bold');
+              renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
+              await pauseableWait(520);
+              continue;
+            }
+            mk = (act && act.key) ? act.key : chooseAIMove(att, def);
+          } else {
+            mk = chooseAIMove(att, def);
+          }
           const mv = MOVES[mk];
           if (mk !== 'struggle') { ensurePP(att); att.pp[mk] = Math.max(0, att.pp[mk] - 1); }
           const label = side === 'p' ? att.name : `상대 ${att.name}`;
@@ -1894,21 +2228,35 @@
           btLog(`상대는 ${enemyParty[eIdx].name}을(를) 내보냈다!`, 'text-rose-300');
           renderBattleUnit('bt-e', enemyParty[eIdx]);
           await pauseableWait(650);
-          // Randomly switch player's active Pokémon too if another alive mon exists!
-          const otherAlive = run.party.map((pm, pi) => ({ pm, pi })).filter(x => x.pi !== pIdx && x.pm.hp > 0);
-          if (otherAlive.length > 0) {
-            const pick = otherAlive[Math.floor(Math.random() * otherAlive.length)];
-            run.party[pIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-            pIdx = pick.pi;
-            setBanner('bt-banner-text', `🔄 ${run.party[pIdx].name}(으)로 랜덤 교체!`, 'text-sky-300');
-            btLog(`내 포켓몬도 ${run.party[pIdx].name}(으)로 랜덤 교체되었다!`, 'text-sky-300 font-semibold');
-            renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
-            await pauseableWait(680);
+          // Ask player whether to switch (preserve buffs if 'No', pick best matchup if 'Yes')!
+          if (run.party[pIdx].hp > 0) {
+            const bestIdx = pickBestMatchupIndex(run.party, enemyParty[eIdx], pIdx);
+            if (bestIdx >= 0) {
+              const wantsSwitch = await askSwitchChoice(run.party[pIdx], enemyParty[eIdx]);
+              if (wantsSwitch) {
+                const chosenIdx = isManualMode
+                  ? await promptManualSwitchOnly(run.party, enemyParty[eIdx], pIdx, `${enemyParty[eIdx].name} 상대로 내보낼 포켓몬 선택`)
+                  : bestIdx;
+                if (chosenIdx >= 0) {
+                  run.party[pIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+                  pIdx = chosenIdx;
+                }
+                setBanner('bt-banner-text', `🔄 상성 우위! ${run.party[pIdx].name}(으)로 교체!`, 'text-sky-300');
+                btLog(`상성에 유리한 ${run.party[pIdx].name}(으)로 교체했다!`, 'text-sky-300 font-semibold');
+                renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
+                await pauseableWait(680);
+              } else {
+                btLog(`${run.party[pIdx].name} 그대로 싸운다! (버프 유지)`, 'text-amber-300 font-semibold');
+                await pauseableWait(420);
+              }
+            }
           }
         }
         if (run.party[pIdx].hp <= 0) {
           btLog(`${run.party[pIdx].name} 쓰러짐!`, 'text-rose-400 font-bold');
-          const nextP = run.party.findIndex(m => m.hp > 0);
+          const nextP = isManualMode
+            ? await promptManualSwitchOnly(run.party, enemyParty[eIdx], -1, `쓰러졌다! 다음 포켓몬을 직접 선택하세요`)
+            : pickBestMatchupIndex(run.party, enemyParty[eIdx], -1);
           if (nextP < 0) {
             const backFloor = getDefeatBackFloor(floor);
             setBanner('bt-banner-text', `패배! ${backFloor}층(-2라운드)으로 내려가 재도전합니다!`, 'text-rose-300');
@@ -1951,7 +2299,7 @@
         const mv = MOVES[newMvKey];
         document.getElementById('mv-modal-sprite').innerHTML = spriteHTML(mon);
         document.getElementById('mv-modal-title').textContent = `${mon.name}(Lv.${mon.lv})`;
-        document.getElementById('mv-modal-new').textContent = `새 기술: ${mv.name} (${TYPE_META[mv.type].ko} · ${mv.pwr ? '위력 ' + mv.pwr : '변화'})`;
+        document.getElementById('mv-modal-new').textContent = `새 기술: ${mv.name} (${TYPE_META[mv.type].ko} · ${moveCatKo(mv)} · ${mv.pwr ? '위력 ' + mv.pwr : '보조'})`;
         const list = document.getElementById('mv-modal-list');
         list.innerHTML = '';
         mon.moves.forEach((oldKey, i) => {
@@ -1959,7 +2307,7 @@
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'text-left rounded-xl p-2.5 bg-slate-800 hover:bg-rose-900/50 border border-slate-600 text-xs font-bold text-white flex justify-between';
-          b.innerHTML = `<span>${oldMv.name} (${TYPE_META[oldMv.type].ko} · ${oldMv.pwr || '변화'})</span><span class="text-rose-300">잊고 배우기</span>`;
+          b.innerHTML = `<span>${oldMv.name} (${TYPE_META[oldMv.type].ko} · ${moveCatKo(oldMv)} · ${oldMv.pwr || '보조'})</span><span class="text-rose-300">잊고 배우기</span>`;
           b.addEventListener('click', () => {
             sfxClick();
             mon.moves[i] = newMvKey;
@@ -2282,7 +2630,7 @@
             <div class="min-w-0 flex-1">
               <div class="font-black text-xs text-white truncate">${m.name} <span class="text-slate-400 font-mono">Lv.${m.lv}</span></div>
               <div class="flex gap-1 mt-0.5">${typeBadges(m.types)}</div>
-              <div class="text-[9px] text-slate-300 font-mono mt-0.5">${statsLine(m.stats)}</div>
+              <div class="text-[11px] text-slate-200 font-mono font-semibold mt-0.5">${statsLine(m.stats)}</div>
             </div>
           </div>`;
         btn.addEventListener('click', () => {
@@ -2346,25 +2694,47 @@
       run.party.forEach((m, idx) => {
         const itemObj = m.item ? BP_SHOP_ITEMS.find(x => x.id === m.item) : null;
         const interactive = Boolean(selectedScoutMon || selectedShopItem);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `text-left rounded-xl p-3 border-2 transition ${
+        const isLead = idx === 0;
+        const btn = document.createElement('div');
+        btn.className = `text-left rounded-xl p-3 border-2 transition space-y-2 ${
           selectedShopItem ? 'border-amber-400 hover:bg-amber-400/15 cursor-pointer' :
           selectedScoutMon ? 'border-sky-400 hover:bg-sky-500/20 cursor-pointer' :
-          'border-slate-700 bg-slate-800/70 cursor-default'
+          (isLead ? 'border-amber-400/80 bg-amber-400/10' : 'border-slate-700 bg-slate-800/70')
         }`;
         btn.innerHTML = `
           <div class="flex items-center gap-2.5">
             <div class="w-12 h-12 shrink-0">${spriteHTML(m)}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-black text-xs text-white truncate">${m.name} <span class="text-sky-300 font-mono">Lv.${m.lv}</span></span>
+                <span class="font-black text-xs text-white truncate">${isLead ? '<span class="px-1 py-0.5 mr-1 rounded bg-amber-400 text-slate-950 text-[9px] font-black">★선봉</span>' : ''}${m.name} <span class="text-sky-300 font-mono">Lv.${m.lv}</span></span>
                 ${itemObj ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[9px] font-bold shrink-0">${itemObj.short}</span>` : ''}
               </div>
               <div class="flex gap-1 mt-0.5">${typeBadges(m.types)}</div>
-              <div class="text-[9px] text-slate-300 font-mono mt-0.5">${statsLine(m.stats)}</div>
+              <div class="text-[11px] text-slate-200 font-mono font-semibold mt-0.5">${statsLine(m.stats)}</div>
             </div>
+          </div>
+          <div class="flex items-center justify-end gap-1 pt-0.5 border-t border-slate-700/60">
+            <button type="button" data-ord="left" ${idx === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-[10px] font-bold text-white">◀</button>
+            <button type="button" data-ord="right" ${idx === run.party.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-[10px] font-bold text-white">▶</button>
+            <button type="button" data-ord="lead" ${isLead ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-amber-500/80 hover:bg-amber-400 disabled:opacity-35 text-[10px] font-black text-slate-950">${isLead ? '선봉 중' : '★ 선봉'}</button>
           </div>`;
+        btn.querySelectorAll('[data-ord]').forEach(ob => {
+          ob.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            sfxClick();
+            const act = ob.dataset.ord;
+            if (act === 'left' && idx > 0) {
+              [run.party[idx - 1], run.party[idx]] = [run.party[idx], run.party[idx - 1]];
+            } else if (act === 'right' && idx < run.party.length - 1) {
+              [run.party[idx + 1], run.party[idx]] = [run.party[idx], run.party[idx + 1]];
+            } else if (act === 'lead' && idx > 0) {
+              const [moved] = run.party.splice(idx, 1);
+              run.party.unshift(moved);
+            }
+            document.getElementById('shop-msg').textContent = `순서 변경 완료! 현재 선봉: ★ ${run.party[0].name}`;
+            renderScoutScreen();
+          });
+        });
         btn.addEventListener('click', () => {
           if (selectedShopItem) {
             const it = BP_SHOP_ITEMS.find(x => x.id === selectedShopItem);
@@ -3193,7 +3563,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex justify-between"><span class="font-black text-sm text-white">${m.name}</span>${picked ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black">출전</span>' : ''}</div>
               <div class="flex gap-1 mt-0.5">${typeBadges(m.types)}</div>
-              <div class="text-[9px] text-slate-300 font-mono mt-1">${statsLine(m.stats)}</div>
+              <div class="text-[11px] text-slate-200 font-mono font-semibold mt-1">${statsLine(m.stats)}</div>
             </div>
           </div>`;
         card.addEventListener('click', () => {
@@ -3238,7 +3608,7 @@
             <div class="h-3 bg-slate-700 rounded-full overflow-hidden">
               <div class="h-full ${hpColor(pct)} transition-all duration-300" style="width:${pct}%"></div>
             </div>
-            <div class="text-[9px] text-slate-300 font-mono leading-tight">${statsLine(m.stats)}</div>
+            <div class="text-[11px] text-slate-200 font-mono font-semibold leading-tight">${statsLine(m.stats)}</div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
@@ -3388,13 +3758,43 @@
       await pauseableWait(900);
 
       let gymTurns = 0;
+      let gymStallTurns = 0;
+      let gymLastPair = '';
       while (true) {
         gymTurns += 1;
+        const gPair = `${aIdx}-${eIdx}`;
+        if (gPair === gymLastPair) gymStallTurns += 1;
+        else { gymLastPair = gPair; gymStallTurns = 0; }
         if (gymTurns > 320 || !team[aIdx] || !gymTeam[eIdx]) {
           gLog('⚠ 관장전 진행 안전 복구: 현재 층 준비 화면으로 돌아갑니다.', 'text-amber-300 font-bold');
           mp.isRunningHostGym = false;
           openGymPrep(floorNum);
           return;
+        }
+        if (!hasEffectiveAttack(team[aIdx], gymTeam[eIdx])) {
+          const effIdx = pickEffectiveIndex(team, gymTeam[eIdx], aIdx);
+          if (effIdx >= 0) {
+            team[aIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            aIdx = effIdx;
+            gymStallTurns = 0;
+            gymLastPair = `${aIdx}-${eIdx}`;
+            setBanner('gym-banner-text', `🔄 공격 무효 상성! ${owners[aIdx]}의 ${team[aIdx].name} 출격!`, 'text-sky-300');
+            gLog(`공격기가 모두 무효라 ${owners[aIdx]}의 ${team[aIdx].name}(으)로 교체했다!`, 'text-sky-300 font-bold');
+            renderGymRelay();
+            await pauseableWait(560);
+          }
+        } else if (gymStallTurns >= 8) {
+          const altIdx = pickBestMatchupIndex(team, gymTeam[eIdx], aIdx);
+          if (altIdx >= 0) {
+            team[aIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            aIdx = altIdx;
+            gymStallTurns = 0;
+            gymLastPair = `${aIdx}-${eIdx}`;
+            setBanner('gym-banner-text', `⚡ 교착 상태! ${owners[aIdx]}의 ${team[aIdx].name} 교체!`, 'text-amber-300');
+            gLog(`서로 공방이 길어져 ${owners[aIdx]}의 ${team[aIdx].name}(으)로 눈치껏 교체했다!`, 'text-amber-300 font-bold');
+            renderGymRelay();
+            await pauseableWait(560);
+          }
         }
         const p = team[aIdx];
         const e = gymTeam[eIdx];
@@ -3808,13 +4208,23 @@
       isPaused = !isPaused;
       e.target.textContent = isPaused ? '▶' : '⏸';
     });
-    document.getElementById('btn-full-auto').addEventListener('click', (e) => {
+    document.getElementById('btn-manual-mode').addEventListener('click', () => {
+      sfxClick();
+      isManualMode = !isManualMode;
+      if (isManualMode) isFullAuto = false;
+      updateModeButtonsUI();
+      if (!isManualMode && pendingManualResolve) {
+        pendingManualResolve({ type: 'move', key: null });
+      }
+    });
+    document.getElementById('btn-full-auto').addEventListener('click', () => {
       sfxClick();
       isFullAuto = !isFullAuto;
-      e.target.textContent = isFullAuto ? '🤖 완전자동 ON' : '🤖 완전자동 OFF';
-      e.target.className = isFullAuto
-        ? 'px-2.5 py-1 rounded-full bg-emerald-400 text-slate-950 border border-emerald-300 font-black transition shadow'
-        : 'px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold transition';
+      if (isFullAuto) isManualMode = false;
+      updateModeButtonsUI();
+      if (!isManualMode && pendingManualResolve) {
+        pendingManualResolve({ type: 'move', key: null });
+      }
       if (isFullAuto) {
         if (!document.getElementById('screen-start').classList.contains('hidden')) {
           startRun();
