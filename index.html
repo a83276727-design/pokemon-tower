@@ -491,8 +491,8 @@
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
-        <button id="btn-sw-yes" type="button" class="py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm transition shadow">예 (유리한 포켓몬)</button>
-        <button id="btn-sw-no" type="button" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white font-black text-sm transition">아니오 (버프 유지)</button>
+        <button id="btn-sw-yes" type="button" class="py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm transition shadow">예</button>
+        <button id="btn-sw-no" type="button" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white font-black text-sm transition">아니오</button>
       </div>
     </div>
   </div>
@@ -1474,8 +1474,20 @@
     function typeBadges(types) {
       return types.map(t => `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white ${TYPE_META[t].bg}">${TYPE_META[t].ko}</span>`).join('');
     }
-    function statsLine(st) {
-      return `HP${st.hp} 공${st.atk} 방${st.def} 특${st.spa} 특방${st.spd} 속${st.spe}`;
+    function statsLine(st, mon = null) {
+      const fmt = (label, key, baseVal) => {
+        if (!mon) return `${label}${baseVal}`;
+        const stage = (mon.boosts && mon.boosts[key]) || 0;
+        let mult = stage !== 0 ? boostMult(stage) : 1;
+        if (key === 'atk' && mon.status === 'burn') mult *= 0.5;
+        if (key === 'spe' && mon.status === 'par') mult *= 0.5;
+        const cur = Math.max(1, Math.round(baseVal * mult));
+        if (cur > baseVal) return `<span class="text-emerald-300 font-bold">${label}${cur}▲</span>`;
+        if (cur < baseVal) return `<span class="text-rose-400 font-bold">${label}${cur}▼</span>`;
+        return `${label}${baseVal}`;
+      };
+      if (!mon) return `HP${st.hp} 공${st.atk} 방${st.def} 특${st.spa} 특방${st.spd} 속${st.spe}`;
+      return `HP${st.hp} ${fmt('공','atk',st.atk)} ${fmt('방','def',st.def)} ${fmt('특','spa',st.spa)} ${fmt('특방','spd',st.spd)} ${fmt('속','spe',st.spe)}`;
     }
     function hpColor(pct) {
       return pct > 50 ? 'bg-emerald-400' : pct > 22 ? 'bg-amber-400' : 'bg-rose-500';
@@ -1731,6 +1743,59 @@
       return mv.cat === 'spa' ? '특수' : (mv.cat === 'status' ? '변화' : '물리');
     }
 
+    function shortMoveTag(mv) {
+      if (!mv) return '';
+      const S = { atk:'공', def:'방', spa:'특공', spd:'특방', spe:'속' };
+      const ST = { burn:'화상', par:'마비', psn:'독', tox:'맹독', slp:'잠듦', frz:'얼음' };
+      const tags = [];
+      if (mv.priority) tags.push('선제');
+      if (mv.inflict) tags.push(ST[mv.inflict] || mv.inflict);
+      if (mv.boost) tags.push(Object.entries(mv.boost).map(([k,v]) => `${S[k]||k}${v>0?'+':''}${v}`).join('·'));
+      if (mv.heal) tags.push(`회복${Math.round(mv.heal*100)}%`);
+      if (mv.drain) tags.push(`흡수${Math.round(mv.drain*100)}%`);
+      if (mv.recoil) tags.push(`반동${Math.round(mv.recoil*100)}%`);
+      if (mv.effect) {
+        Object.entries(mv.effect).forEach(([k,p]) => tags.push(`${ST[k]||k}${Math.round(p*100)}%`));
+      }
+      return tags.length ? ` <span class="text-amber-300 font-semibold text-[9.5px]">(${tags.join('/')})</span>` : '';
+    }
+
+    function describeMoveEffect(mv, mk) {
+      if (!mv) return '';
+      const STAT_KO = { atk:'공격', def:'방어', spa:'특공', spd:'특방', spe:'스피드' };
+      const ST_KO = {
+        burn:'화상 (매 턴 피해·물리공격 감소)',
+        par:'마비 (스피드 감소·행동불가 확률)',
+        psn:'독/맹독 (매 턴 피해)',
+        tox:'맹독 (매 턴 피해 증가)',
+        slp:'잠듦 (1~4턴 행동불가)',
+        frz:'얼음 (1~4턴 행동불가)',
+      };
+      const catKo = mv.cat === 'spa' ? '특수' : mv.cat === 'status' ? '변화기' : '물리';
+      const typeKo = (TYPE_META[mv.type] ? TYPE_META[mv.type].ko : mv.type) || '';
+      const parts = [`[${typeKo} · ${catKo}]`];
+      if (mv.pwr > 0) parts.push(`위력 ${mv.pwr}`);
+      parts.push(`명중 ${mv.acc != null ? mv.acc : 100}%`);
+      if (mv.priority) parts.push(`선제공격(+${mv.priority})`);
+      if (mv.inflict) parts.push(`상대를 ${ST_KO[mv.inflict] || mv.inflict} 상태로 만듦`);
+      if (mv.effect) {
+        Object.entries(mv.effect).forEach(([k, p]) => {
+          parts.push(`${Math.round(p * 100)}% 확률로 ${ST_KO[k] || k}`);
+        });
+      }
+      if (mv.boost) {
+        const bTxt = Object.entries(mv.boost).map(([k, v]) => `${STAT_KO[k] || k} ${v > 0 ? '+' + v : v}`).join(', ');
+        parts.push(`자신 ${bTxt}`);
+      }
+      if (mv.heal) parts.push(`최대 HP ${Math.round(mv.heal * 100)}% 회복`);
+      if (mv.drain) parts.push(`입힌 피해의 ${Math.round(mv.drain * 100)}% 흡수`);
+      if (mv.recoil) parts.push(`반동 피해 ${Math.round(mv.recoil * 100)}%`);
+      if (typeof DOUBLE_SPREAD_MOVES !== 'undefined' && mk && DOUBLE_SPREAD_MOVES.has(mk)) {
+        parts.push('전체 범위 기술 (2:2/3:3 아군 포함)');
+      }
+      return `${mv.name}: ${parts.join(' · ')}`.replace(/"/g, '&quot;');
+    }
+
     function moveBadgeHTML(mon, mk) {
       ensurePP(mon);
       const mv = MOVES[mk];
@@ -1739,9 +1804,10 @@
       const empty = cur <= 0;
       const accTxt = mv && mv.acc != null ? `명중 ${mv.acc}%` : '명중 100%';
       const pwrTxt = mv && mv.pwr > 0 ? `위력 ${mv.pwr}` : '변화';
-      return `<div class="px-2 py-1 rounded border flex flex-col gap-0.5 ${empty ? 'bg-rose-950/50 border-rose-500/40 text-rose-300/70 line-through' : 'bg-slate-800 border-slate-700 text-slate-200'}">
+      const _tip = describeMoveEffect(mv, mk);
+      return `<div title="${_tip}" class="cursor-help px-2 py-1 rounded border flex flex-col gap-0.5 ${empty ? 'bg-rose-950/50 border-rose-500/40 text-rose-300/70 line-through' : 'bg-slate-800 border-slate-700 text-slate-200'}">
         <div class="flex items-center justify-between gap-1">
-          <span class="flex items-center gap-1 min-w-0 text-[11px] font-bold text-white">${moveCatBadge(mv)}<span class="truncate">${mv ? mv.name : mk}</span></span>
+          <span class="flex items-center gap-1 min-w-0 text-[11px] font-bold text-white">${moveCatBadge(mv)}<span class="truncate">${mv ? mv.name : mk}${shortMoveTag(mv)}</span></span>
           <span class="font-mono text-[10px] shrink-0 ${empty ? 'text-rose-400 font-black' : (cur <= 1 ? 'text-amber-300 font-bold' : 'text-emerald-300')}">${cur}/${mx}</span>
         </div>
         <div class="font-mono text-[10px] text-slate-300 leading-none">${pwrTxt} · ${accTxt}</div>
@@ -1796,7 +1862,7 @@
       document.getElementById(`${prefix}-hp-bar`).style.width = `${pct}%`;
       document.getElementById(`${prefix}-hp-bar`).className = `h-full transition-all duration-300 ${hpColor(pct)}`;
       document.getElementById(`${prefix}-hp-text`).textContent = `${mon.hp}/${mon.maxHp}`;
-      document.getElementById(`${prefix}-stats`).textContent = statsLine(mon.stats);
+      document.getElementById(`${prefix}-stats`).innerHTML = statsLine(mon.stats, mon);
       const stEl = document.getElementById(`${prefix}-status`);
       if (mon.status) {
         stEl.classList.remove('hidden');
@@ -3019,7 +3085,7 @@
             <div class="w-12 h-12 shrink-0">${spriteHTML(m)}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-black text-xs text-white truncate">${isLead ? '<span class="px-1 py-0.5 mr-1 rounded bg-amber-400 text-slate-950 text-[9px] font-black">★선봉</span>' : ''}${m.name} <span class="text-sky-300 font-mono">Lv.${m.lv}</span></span>
+                <span class="font-black text-xs text-white truncate">${isLead ? '<span class="px-1 py-0.5 mr-1 rounded bg-amber-400 text-slate-950 text-[9px] font-black">★선봉</span>' : ''}${m.name} <span class="text-sky-300 font-mono">Lv.${m.lv}</span>${(() => { const s = m.bonusStats ? Object.values(m.bonusStats).reduce((a, b) => a + (Number(b) || 0), 0) : 0; const cnt = Math.round(s / 5); return cnt > 0 ? ` <span class="text-amber-300 text-[10px] font-bold">+랜덤도핑약 (${cnt}개)</span>` : ''; })()}</span>
                 ${itemObj ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[9px] font-bold shrink-0">${itemObj.short}</span>` : ''}
               </div>
               <div class="flex gap-1 mt-0.5">${typeBadges(m.types)}</div>
@@ -5769,9 +5835,9 @@
           const eff = mv.pwr > 0 ? getEff(mv.type, boss.types) : 1;
           const effTag = mv.pwr > 0 ? (eff >= 2 ? ' · <b class="text-amber-300">효과굉장</b>' : eff === 0 ? ' · <b class="text-rose-400">무효</b>' : eff < 1 ? ' · 미미' : '') : '';
           const acc = mv.acc != null ? mv.acc : 100;
-          return `<button type="button" data-rmk="${mk}" ${cur <= 0 ? 'disabled' : ''} class="text-left p-2 rounded-lg border border-slate-600 bg-slate-900 hover:border-amber-400 hover:bg-slate-800 disabled:opacity-35 transition">
+          return `<button type="button" title="${describeMoveEffect(mv, mk)}" data-rmk="${mk}" ${cur <= 0 ? 'disabled' : ''} class="text-left p-2 rounded-lg border border-slate-600 bg-slate-900 hover:border-amber-400 hover:bg-slate-800 disabled:opacity-35 transition">
             <div class="flex items-center justify-between gap-1 text-[11px] font-black text-white">
-              <span class="truncate">${moveCatBadge(mv)} ${mv.name}</span>
+              <span class="truncate">${moveCatBadge(mv)} ${mv.name}${shortMoveTag(mv)}</span>
               <span class="font-mono text-[9px] text-emerald-300 shrink-0">PP ${cur}/${mx}</span>
             </div>
             <div class="text-[11px] text-slate-200 mt-0.5">${mv.pwr > 0 ? `위력 ${mv.pwr} · 명중 ${acc}%` : `변화기 · 명중 ${acc}%`}${effTag}</div>
