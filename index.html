@@ -78,7 +78,7 @@
         <h1 class="text-lg sm:text-xl font-black text-white tracking-tight">
           포켓몬 오토 배틀타워 <span class="text-amber-400 text-xs sm:text-sm">Lv.5 육성 · 진화 · 3:3 관장전</span>
         </h1>
-        <p class="text-[11px] text-slate-400">1+5 시작 · 층마다 Lv.+2 · 승리 시 상대 1마리 영입 · 10층 3:3 협동 체육관전</p>
+        <p class="text-[11px] text-slate-400">1+5 시작 · 층마다 Lv.+1 (라운드+2) · 승리 시 상대 1마리 영입 · 8체육관(64F) · 최종 레드&그린(65F) · 전설 레이드</p>
       </div>
       <div class="flex items-center gap-2 text-xs">
         <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-amber-300 font-bold">최고 <strong id="hdr-best">0층</strong></span>
@@ -86,6 +86,8 @@
         <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-violet-300 font-bold">관장격파 <strong id="hdr-wins">0회</strong></span>
         <button id="btn-save-cloud" type="button" class="px-2.5 py-1 rounded-full bg-emerald-600/80 hover:bg-emerald-500 border border-emerald-400/70 text-white font-bold transition">💾 저장</button>
         <button id="btn-auth-open" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-500 text-amber-200 font-bold transition">👤 로그인</button>
+        <button id="btn-frontier-open" type="button" class="px-2.5 py-1 rounded-full bg-rose-600/85 hover:bg-rose-500 border border-rose-400/70 text-white font-bold transition">⚔️ 배틀프론티어</button>
+        <button id="btn-tm-open" type="button" class="px-2.5 py-1 rounded-full bg-fuchsia-600/80 hover:bg-fuchsia-500 border border-fuchsia-400/70 text-white font-bold transition">💿 기술머신</button>
         <button id="btn-bag-open" type="button" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-amber-200 font-bold transition">🎒 가방 <span id="hdr-bag-cnt">0</span></button>
         <button id="btn-mp-open" type="button" class="px-2.5 py-1 rounded-full bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/70 text-white font-bold transition">🌐 온라인 멀티</button>
         <button id="btn-manual-mode" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold transition">🎮 수동모드 OFF</button>
@@ -307,7 +309,7 @@
       <div class="bg-gradient-to-b from-violet-950/90 to-slate-900 border-2 border-violet-400/70 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xl">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="px-2.5 py-0.5 rounded-full bg-violet-500 text-white text-[10px] font-black">10층 체육관 관장전 · 3인 협동</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-500 text-white text-[10px] font-black">8층 체육관 관장전 · 3인 협동</span>
             <h2 id="gym-prep-title" class="text-lg sm:text-xl font-black text-white mt-1">출전할 포켓몬 2마리를 선택하세요!</h2>
             <p class="text-xs text-slate-300 mt-0.5">나(2마리) + AI 동료 2명(각 2마리) = 총 6마리로 체육관 관장 6마리와 <strong class="text-amber-300">3:3 자동 팀전</strong>을 펼칩니다. (10% 확률 회피!)</p>
           </div>
@@ -338,7 +340,7 @@
     <section id="screen-gym" class="hidden space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-violet-500/70 rounded-xl px-4 py-2 text-xs sm:text-sm">
         <div class="flex items-center gap-2">
-          <span id="gym-floor-badge" class="px-2.5 py-0.5 rounded-full bg-violet-500 text-white font-black">10층 관장전 3:3</span>
+          <span id="gym-floor-badge" class="px-2.5 py-0.5 rounded-full bg-violet-500 text-white font-black">8층 관장전 3:3</span>
           <span id="gym-leader-name" class="font-bold text-amber-300">체육관 관장</span>
         </div>
         <div class="flex items-center gap-1.5">
@@ -463,7 +465,7 @@
   <div id="modal-gym-mvp" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-gradient-to-b from-violet-950 to-slate-900 border-2 border-amber-400 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
       <div class="text-center">
-        <div class="text-xs font-black text-amber-300 tracking-wider">🏆 10층 체육관 관장전 결과 &amp; MVP 🏆</div>
+        <div class="text-xs font-black text-amber-300 tracking-wider">🏆 8층 체육관 관장전 결과 &amp; MVP 🏆</div>
         <h3 id="mvp-title" class="text-xl font-black text-white mt-1">승리!</h3>
         <p id="mvp-subtitle" class="text-xs text-slate-300 mt-0.5"></p>
       </div>
@@ -550,6 +552,32 @@
     </div>
   </div>
 
+  <!-- MODAL: TM Shop (20 BP, Full List + Compatible Pokémon Check) -->
+  <div id="modal-tm" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border-2 border-fuchsia-400/70 rounded-2xl max-w-3xl w-full p-4 sm:p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-fuchsia-500 text-white text-[10px] font-black">기술머신 상점 · 각 20 BP</span>
+          <h3 class="text-lg font-black text-white mt-1">💿 원하는 기술머신 직접 선택</h3>
+          <p class="text-[11px] text-slate-400">보유 BP: <strong id="tm-bp-val" class="text-emerald-300 font-mono">0</strong> BP · 기술머신을 고르면 <strong class="text-amber-300">배울 수 있는 내 포켓몬</strong>만 활성화됩니다.</p>
+        </div>
+        <button id="btn-close-tm" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">닫기</button>
+      </div>
+
+      <div>
+        <div class="text-xs font-bold text-fuchsia-300 mb-2">기술머신 전체 목록 (클릭해서 선택)</div>
+        <div id="tm-list-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="border-t border-slate-700 pt-3">
+        <div id="tm-party-title" class="text-xs font-bold text-sky-300 mb-2">먼저 위에서 기술머신을 선택하세요.</div>
+        <div id="tm-party-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <p id="tm-msg" class="text-xs font-bold text-center min-h-[16px] text-emerald-300"></p>
+    </div>
+  </div>
+
   <!-- MODAL: Inventory Bag -->
   <div id="modal-bag" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-2xl max-w-2xl w-full p-4 sm:p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -580,7 +608,7 @@
         <div>
           <span class="px-2 py-0.5 rounded-full bg-indigo-500 text-white text-[10px] font-black">Firebase 실시간 멀티</span>
           <h3 class="text-lg font-black text-white mt-1">친구와 같은 방에서 만나기</h3>
-          <p class="text-[11px] text-slate-400">최대 3명이 방 코드로 입장해 층 진행을 공유하고, 10층 체육관전에서 함께 6vs6 릴레이를 관전합니다.</p>
+          <p class="text-[11px] text-slate-400">최대 3명이 방 코드로 입장해 층 진행을 공유하고, 8층 체육관전에서 함께 6vs6 릴레이를 관전합니다.</p>
         </div>
         <button id="btn-close-mp" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">닫기</button>
       </div>
@@ -859,6 +887,56 @@
       nastyPlot:    { name: '나쁜음모',   type: 'dark',     cat: 'status', pwr: 0, acc: 100, boost: { spa: 2 } },
       rockPolish:   { name: '록커트',     type: 'rock',     cat: 'status', pwr: 0, acc: 100, boost: { spe: 2 } },
       acidArmor:    { name: '녹기',       type: 'poison',   cat: 'status', pwr: 0, acc: 100, boost: { def: 2 } },
+      // === Expanded TM Attacking Moves (Phys/Spec Only) ===
+      doubleEdge:   { name: '이판사판태클', type: 'normal',   cat: 'atk', pwr: 120, acc: 100, recoil: 0.25 },
+      hyperVoice:   { name: '하이퍼보이스', type: 'normal',   cat: 'spa', pwr: 90,  acc: 100 },
+      extremeSpeed: { name: '신속',         type: 'normal',   cat: 'atk', pwr: 80,  acc: 100, priority: 2 },
+      gigaImpact:   { name: '기가임팩트',   type: 'normal',   cat: 'atk', pwr: 130, acc: 90 },
+      hyperBeam:    { name: '파괴광선',     type: 'normal',   cat: 'spa', pwr: 130, acc: 90 },
+      firePunch:    { name: '불꽃펀치',     type: 'fire',     cat: 'atk', pwr: 75,  acc: 100, effect: { burn: 0.1 } },
+      fireBlast:    { name: '불대문자',     type: 'fire',     cat: 'spa', pwr: 110, acc: 85,  effect: { burn: 0.1 } },
+      heatWave:     { name: '열풍',         type: 'fire',     cat: 'spa', pwr: 95,  acc: 90,  effect: { burn: 0.1 } },
+      lavaPlume:    { name: '분연',         type: 'fire',     cat: 'spa', pwr: 80,  acc: 100, effect: { burn: 0.3 } },
+      blazeKick:    { name: '브레이즈킥',   type: 'fire',     cat: 'atk', pwr: 85,  acc: 90,  effect: { burn: 0.1 } },
+      hydroPump:    { name: '하이드로펌프', type: 'water',    cat: 'spa', pwr: 110, acc: 80 },
+      aquaTail:     { name: '아쿠아테일',   type: 'water',    cat: 'atk', pwr: 90,  acc: 90 },
+      waterPulse:   { name: '물의파동',     type: 'water',    cat: 'spa', pwr: 60,  acc: 100 },
+      woodHammer:   { name: '우드해머',     type: 'grass',    cat: 'atk', pwr: 120, acc: 100, recoil: 0.25 },
+      seedBomb:     { name: '씨폭탄',       type: 'grass',    cat: 'atk', pwr: 80,  acc: 100 },
+      solarBeam:    { name: '솔라빔',       type: 'grass',    cat: 'spa', pwr: 120, acc: 100 },
+      thunder:      { name: '번개',         type: 'electric', cat: 'spa', pwr: 110, acc: 70,  effect: { par: 0.3 } },
+      discharge:    { name: '방전',         type: 'electric', cat: 'spa', pwr: 80,  acc: 100, effect: { par: 0.3 } },
+      voltTackle:   { name: '볼트태클',     type: 'electric', cat: 'atk', pwr: 120, acc: 100, effect: { par: 0.1 }, recoil: 0.25 },
+      blizzard:     { name: '눈보라',       type: 'ice',      cat: 'spa', pwr: 110, acc: 70,  effect: { frz: 0.1 } },
+      avalanche:    { name: '눈사태',       type: 'ice',      cat: 'atk', pwr: 60,  acc: 100 },
+      focusBlast:   { name: '기합구슬',     type: 'fighting', cat: 'spa', pwr: 120, acc: 70 },
+      superpower:   { name: '엄청난힘',     type: 'fighting', cat: 'atk', pwr: 120, acc: 100 },
+      drainPunch:   { name: '드레인펀치',   type: 'fighting', cat: 'atk', pwr: 75,  acc: 100, drain: 0.5 },
+      crossChop:    { name: '크로스촙',     type: 'fighting', cat: 'atk', pwr: 100, acc: 80 },
+      gunkShot:     { name: '더스트슈트',   type: 'poison',   cat: 'atk', pwr: 120, acc: 80,  effect: { psn: 0.3 } },
+      crossPoison:  { name: '크로스포이즌', type: 'poison',   cat: 'atk', pwr: 70,  acc: 100, effect: { psn: 0.1 } },
+      dig:          { name: '구멍파기',     type: 'ground',   cat: 'atk', pwr: 80,  acc: 100 },
+      boneRush:     { name: '본러시',       type: 'ground',   cat: 'atk', pwr: 75,  acc: 90 },
+      powerGem:     { name: '파워젬',       type: 'rock',     cat: 'spa', pwr: 80,  acc: 100 },
+      headSmash:    { name: '양날박치기',   type: 'rock',     cat: 'atk', pwr: 130, acc: 80,  recoil: 0.25 },
+      rockTomb:     { name: '암석봉인',     type: 'rock',     cat: 'atk', pwr: 60,  acc: 95 },
+      drillPeck:    { name: '회전부리',     type: 'flying',   cat: 'atk', pwr: 80,  acc: 100 },
+      skyAttack:    { name: '불새',         type: 'flying',   cat: 'atk', pwr: 125, acc: 90 },
+      psychoCut:    { name: '사이코커터',   type: 'psychic',  cat: 'atk', pwr: 70,  acc: 100 },
+      extrasensory: { name: '신통력',       type: 'psychic',  cat: 'spa', pwr: 80,  acc: 100 },
+      psybeam:      { name: '환상빔',       type: 'psychic',  cat: 'spa', pwr: 65,  acc: 100 },
+      bugBuzz:      { name: '벌레의야단법석', type: 'bug',    cat: 'spa', pwr: 90,  acc: 100 },
+      signalBeam:   { name: '시그널빔',     type: 'bug',      cat: 'spa', pwr: 75,  acc: 100 },
+      silverWind:   { name: '은빛바람',     type: 'bug',      cat: 'spa', pwr: 60,  acc: 100 },
+      shadowPunch:  { name: '섀도펀치',     type: 'ghost',    cat: 'atk', pwr: 60,  acc: 100 },
+      ominousWind:  { name: '괴상한바람',   type: 'ghost',    cat: 'spa', pwr: 60,  acc: 100 },
+      dragonRush:   { name: '드래곤다이브', type: 'dragon',   cat: 'atk', pwr: 100, acc: 75 },
+      dracoMeteor:  { name: '용성군',       type: 'dragon',   cat: 'spa', pwr: 130, acc: 90 },
+      nightSlash:   { name: '깜짝베기',     type: 'dark',     cat: 'atk', pwr: 70,  acc: 100 },
+      payback:      { name: '보복',         type: 'dark',     cat: 'atk', pwr: 75,  acc: 100 },
+      ironTail:     { name: '아이언테일',   type: 'steel',    cat: 'atk', pwr: 100, acc: 75 },
+      steelWing:    { name: '강철날개',     type: 'steel',    cat: 'atk', pwr: 70,  acc: 90 },
+      gyroBall:     { name: '자이로볼',     type: 'steel',    cat: 'atk', pwr: 85,  acc: 100 },
     };
 
     // ===================== POKÉMON DATABASE (BASE EVOS + EVOLUTIONS + SINGLE-STAGE Lv.30+) =====================
@@ -915,7 +993,7 @@
       72: { id: 72, name: '왕눈해', types: ['water','poison'], base: [40,40,35,50,100,70], evo: { lv: 30, to: 73 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'acid'],[15,'bubbleBeam'],[19,'recover']] },
       74: { id: 74, name: '꼬마돌', types: ['rock','ground'], base: [40,80,100,30,30,20], evo: { lv: 25, to: 75 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'mudShot'],[15,'rockSlide'],[19,'harden']] },
       75: { id: 75, name: '데구리', types: ['rock','ground'], base: [55,95,115,45,45,35], evo: { lv: 36, to: 76 }, learn: [[1,'tackle'],[5,'rockThrow'],[16,'rockSlide'],[22,'bulldoze'],[26,'harden']] },
-      77: { id: 77, name: '포니타', types: ['fire'], base: [50,85,55,65,65,90], evo: { lv: 36, to: 78 }, learn: [[1,'tackle'],[5,'scratch'],[11,'ember'],[18,'willOWisp']] },
+      77: { id: 77, name: '포니타', types: ['fire'], base: [50,85,55,65,65,90], evo: { lv: 40, to: 78 }, learn: [[1,'tackle'],[5,'scratch'],[11,'ember'],[18,'willOWisp']] },
       79: { id: 79, name: '야돈', types: ['water','psychic'], base: [90,65,65,40,40,15], evo: { lv: 32, to: [80,199,[12,'recover']] }, learn: [[1,'tackle'],[5,'waterGun'],[11,'confusion'],[15,'aquaJet'],[19,'recover']] },
       81: { id: 81, name: '코일', types: ['electric','steel'], base: [25,35,70,95,55,45], evo: { lv: 30, to: 82 }, learn: [[1,'tackle'],[5,'thunderShock'],[11,'metalClaw'],[15,'spark'],[19,'thunderWave']] },
       82: { id: 82, name: '레어코일', types: ['electric','steel'], base: [50,60,95,120,70,70], evo: { lv: 38, to: 462 }, learn: [[1,'tackle'],[5,'thunderShock'],[16,'spark'],[22,'flashCannon'],[26,'thunderWave']] },
@@ -934,31 +1012,31 @@
       236: { id: 236, name: '배루키', types: ['fighting'], base: [35,35,35,35,35,35], evo: { lv: 20, to: [106,107,237,[12,'bulkUp']] }, learn: [[1,'tackle'],[5,'karateChop'],[11,'machPunch'],[18,'bulkUp']] },
       108: { id: 108, name: '내루미', types: ['normal'], base: [90,55,75,60,75,30], evo: { lv: 32, to: 463 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
       109: { id: 109, name: '또가스', types: ['poison'], base: [40,65,95,60,45,35], evo: { lv: 35, to: 110 }, learn: [[1,'tackle'],[5,'acid'],[11,'bite'],[18,'toxic']] },
-      111: { id: 111, name: '뿔카노', types: ['ground','rock'], base: [80,85,95,30,30,25], evo: { lv: 32, to: 112 }, learn: [[1,'tackle'],[5,'mudShot'],[11,'rockThrow'],[15,'bulldoze'],[19,'harden']] },
-      112: { id: 112, name: '코뿌리', types: ['ground','rock'], base: [105,130,120,45,45,40], evo: { lv: 42, to: 464 }, learn: [[1,'tackle'],[5,'mudShot'],[16,'bulldoze'],[22,'rockSlide'],[26,'harden']] },
+      111: { id: 111, name: '뿔카노', types: ['ground','rock'], base: [80,85,95,30,30,25], evo: { lv: 42, to: 112 }, learn: [[1,'tackle'],[5,'mudShot'],[11,'rockThrow'],[15,'bulldoze'],[19,'harden']] },
+      112: { id: 112, name: '코뿌리', types: ['ground','rock'], base: [105,130,120,45,45,40], evo: { lv: 52, to: 464 }, learn: [[1,'tackle'],[5,'mudShot'],[16,'bulldoze'],[22,'rockSlide'],[26,'harden']] },
       440: { id: 440, name: '핑복', types: ['normal'], base: [100,5,5,15,65,30], evo: { lv: 12, to: 113 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
       113: { id: 113, name: '럭키', types: ['normal'], base: [250,5,5,35,105,50], evo: { lv: 30, to: 242 }, learn: [[1,'tackle'],[16,'quickAttack'],[22,'bodySlam'],[26,'swordsDance']] },
       114: { id: 114, name: '덩쿠리', types: ['grass'], base: [65,55,115,100,40,60], evo: { lv: 34, to: 465 }, learn: [[1,'tackle'],[5,'vineWhip'],[11,'razorLeaf'],[18,'sleepPowder']] },
-      116: { id: 116, name: '쏘드라', types: ['water'], base: [30,40,70,70,25,60], evo: { lv: 28, to: 117 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'bubbleBeam'],[18,'recover']] },
+      116: { id: 116, name: '쏘드라', types: ['water'], base: [30,40,70,70,25,60], evo: { lv: 32, to: 117 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'bubbleBeam'],[18,'recover']] },
       117: { id: 117, name: '시드라', types: ['water'], base: [55,65,95,95,45,85], evo: { lv: 38, to: 230 }, learn: [[1,'tackle'],[5,'waterGun'],[16,'bubbleBeam'],[22,'surf'],[26,'amnesia']] },
       118: { id: 118, name: '콘치', types: ['water'], base: [45,67,60,35,50,63], evo: { lv: 33, to: 119 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'aquaJet'],[18,'recover']] },
       120: { id: 120, name: '별가사리', types: ['water'], base: [30,45,55,70,55,85], evo: { lv: 28, to: 121 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'bubbleBeam'],[18,'recover']] },
       439: { id: 439, name: '흉내내', types: ['psychic'], base: [20,25,45,70,90,60], evo: { lv: 15, to: 122 }, learn: [[1,'tackle'],[5,'confusion'],[11,'psychic'],[18,'hypnosis']] },
       123: { id: 123, name: '스라크', types: ['bug','flying'], base: [70,110,80,55,80,105], evo: { lv: 32, to: 212 }, learn: [[1,'tackle'],[5,'bugBite'],[11,'gust'],[15,'quickAttack'],[19,'swordsDance']] },
-      238: { id: 238, name: '뽀뽀라', types: ['ice','psychic'], base: [45,30,15,85,65,65], evo: { lv: 26, to: 124 }, learn: [[1,'tackle'],[5,'powderSnow'],[11,'confusion'],[15,'iceShard'],[19,'recover']] },
-      239: { id: 239, name: '에레키드', types: ['electric'], base: [45,63,37,65,55,95], evo: { lv: 22, to: 125 }, learn: [[1,'tackle'],[5,'thunderShock'],[11,'spark'],[18,'thunderWave']] },
+      238: { id: 238, name: '뽀뽀라', types: ['ice','psychic'], base: [45,30,15,85,65,65], evo: { lv: 30, to: 124 }, learn: [[1,'tackle'],[5,'powderSnow'],[11,'confusion'],[15,'iceShard'],[19,'recover']] },
+      239: { id: 239, name: '에레키드', types: ['electric'], base: [45,63,37,65,55,95], evo: { lv: 30, to: 125 }, learn: [[1,'tackle'],[5,'thunderShock'],[11,'spark'],[18,'thunderWave']] },
       125: { id: 125, name: '에레브', types: ['electric'], base: [65,83,57,95,85,105], evo: { lv: 36, to: 466 }, learn: [[1,'tackle'],[5,'thunderShock'],[16,'spark'],[22,'thunderbolt'],[26,'thunderWave']] },
-      240: { id: 240, name: '마그비', types: ['fire'], base: [45,75,37,70,55,83], evo: { lv: 22, to: 126 }, learn: [[1,'tackle'],[5,'scratch'],[11,'ember'],[18,'willOWisp']] },
+      240: { id: 240, name: '마그비', types: ['fire'], base: [45,75,37,70,55,83], evo: { lv: 30, to: 126 }, learn: [[1,'tackle'],[5,'scratch'],[11,'ember'],[18,'willOWisp']] },
       126: { id: 126, name: '마그마', types: ['fire'], base: [65,95,57,100,85,93], evo: { lv: 36, to: 467 }, learn: [[1,'tackle'],[5,'ember'],[16,'fireFang'],[22,'flamethrower'],[26,'willOWisp']] },
       129: { id: 129, name: '잉어킹', types: ['water'], base: [20,10,55,15,20,80], evo: { lv: 20, to: 130 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'bubbleBeam'],[18,'recover']] },
       133: { id: 133, name: '이브이', types: ['normal'], base: [55,55,50,45,65,55], evo: { lv: 20, to: [134,135,136,196,197,470,471,[12,'harden']] }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
       137: { id: 137, name: '폴리곤', types: ['normal'], base: [65,60,70,85,75,40], evo: { lv: 22, to: 233 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
       233: { id: 233, name: '폴리곤2', types: ['normal'], base: [85,80,90,105,95,60], evo: { lv: 34, to: 474 }, learn: [[1,'tackle'],[16,'quickAttack'],[22,'bodySlam'],[26,'swordsDance']] },
-      138: { id: 138, name: '암나이트', types: ['rock','water'], base: [35,40,100,90,55,35], evo: { lv: 36, to: 139 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'waterGun'],[15,'rockSlide'],[19,'harden']] },
-      140: { id: 140, name: '투구', types: ['rock','water'], base: [30,80,90,55,45,55], evo: { lv: 36, to: 141 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'waterGun'],[15,'rockSlide'],[19,'harden']] },
+      138: { id: 138, name: '암나이트', types: ['rock','water'], base: [35,40,100,90,55,35], evo: { lv: 40, to: 139 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'waterGun'],[15,'rockSlide'],[19,'harden']] },
+      140: { id: 140, name: '투구', types: ['rock','water'], base: [30,80,90,55,45,55], evo: { lv: 40, to: 141 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'waterGun'],[15,'rockSlide'],[19,'harden']] },
       446: { id: 446, name: '먹고자', types: ['normal'], base: [135,85,40,40,85,5], evo: { lv: 26, to: 143 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
-      147: { id: 147, name: '미뇽', types: ['dragon'], base: [41,64,45,50,50,50], evo: { lv: 26, to: 148 }, learn: [[1,'tackle'],[5,'dragonBreath'],[11,'dragonClaw'],[18,'dragonDance']] },
-      148: { id: 148, name: '신뇽', types: ['dragon'], base: [61,84,65,70,70,70], evo: { lv: 40, to: 149 }, learn: [[1,'tackle'],[5,'dragonBreath'],[16,'dragonClaw'],[22,'outrage'],[26,'dragonDance']] },
+      147: { id: 147, name: '미뇽', types: ['dragon'], base: [41,64,45,50,50,50], evo: { lv: 30, to: 148 }, learn: [[1,'tackle'],[5,'dragonBreath'],[11,'dragonClaw'],[18,'dragonDance']] },
+      148: { id: 148, name: '신뇽', types: ['dragon'], base: [61,84,65,70,70,70], evo: { lv: 55, to: 149 }, learn: [[1,'tackle'],[5,'dragonBreath'],[16,'dragonClaw'],[22,'outrage'],[26,'dragonDance']] },
       152: { id: 152, name: '치코리타', types: ['grass'], base: [45,49,65,49,65,45], evo: { lv: 16, to: 153 }, learn: [[1,'tackle'],[5,'vineWhip'],[11,'razorLeaf'],[18,'sleepPowder']] },
       153: { id: 153, name: '베이리프', types: ['grass'], base: [60,62,80,63,80,60], evo: { lv: 32, to: 154 }, learn: [[1,'tackle'],[5,'vineWhip'],[16,'razorLeaf'],[22,'energyBall'],[26,'synthesis']] },
       155: { id: 155, name: '브케인', types: ['fire'], base: [39,52,43,60,50,65], evo: { lv: 14, to: 156 }, learn: [[1,'tackle'],[5,'ember'],[11,'fireFang'],[18,'willOWisp']] },
@@ -992,15 +1070,15 @@
       209: { id: 209, name: '블루', types: ['normal'], base: [60,80,50,40,40,30], evo: { lv: 23, to: 210 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
       215: { id: 215, name: '포푸니', types: ['dark','ice'], base: [55,95,55,35,75,115], evo: { lv: 30, to: 461 }, learn: [[1,'tackle'],[5,'bite'],[11,'powderSnow'],[15,'suckerPunch'],[19,'swordsDance']] },
       216: { id: 216, name: '깜지곰', types: ['normal'], base: [60,80,50,50,50,40], evo: { lv: 30, to: 217 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
-      218: { id: 218, name: '마그마그', types: ['fire'], base: [40,40,40,70,40,20], evo: { lv: 32, to: 219 }, learn: [[1,'tackle'],[5,'ember'],[11,'fireFang'],[18,'willOWisp']] },
-      220: { id: 220, name: '꾸꾸리', types: ['ice','ground'], base: [50,50,40,30,30,50], evo: { lv: 26, to: 221 }, learn: [[1,'tackle'],[5,'powderSnow'],[11,'mudShot'],[15,'iceShard'],[19,'recover']] },
+      218: { id: 218, name: '마그마그', types: ['fire'], base: [40,40,40,70,40,20], evo: { lv: 38, to: 219 }, learn: [[1,'tackle'],[5,'ember'],[11,'fireFang'],[18,'willOWisp']] },
+      220: { id: 220, name: '꾸꾸리', types: ['ice','ground'], base: [50,50,40,30,30,50], evo: { lv: 33, to: 221 }, learn: [[1,'tackle'],[5,'powderSnow'],[11,'mudShot'],[15,'iceShard'],[19,'recover']] },
       221: { id: 221, name: '메꾸리', types: ['ice','ground'], base: [100,100,80,60,60,50], evo: { lv: 36, to: 473 }, learn: [[1,'tackle'],[5,'powderSnow'],[16,'iceShard'],[22,'bulldoze'],[26,'recover']] },
       223: { id: 223, name: '총어', types: ['water'], base: [35,65,35,65,35,65], evo: { lv: 25, to: 224 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'aquaJet'],[18,'recover']] },
       458: { id: 458, name: '타만타', types: ['water','flying'], base: [45,20,50,60,120,50], evo: { lv: 20, to: 226 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'gust'],[15,'bubbleBeam'],[19,'recover']] },
       228: { id: 228, name: '델빌', types: ['dark','fire'], base: [45,60,30,80,50,65], evo: { lv: 24, to: 229 }, learn: [[1,'tackle'],[5,'bite'],[11,'ember'],[15,'darkPulse'],[19,'swordsDance']] },
       231: { id: 231, name: '코코리', types: ['ground'], base: [90,60,60,40,40,40], evo: { lv: 25, to: 232 }, learn: [[1,'tackle'],[5,'mudShot'],[11,'bulldoze'],[18,'harden']] },
-      246: { id: 246, name: '애버라스', types: ['rock','ground'], base: [50,64,50,45,50,41], evo: { lv: 26, to: 247 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'mudShot'],[15,'rockSlide'],[19,'harden']] },
-      247: { id: 247, name: '데기라스', types: ['rock','ground'], base: [70,84,70,65,70,51], evo: { lv: 40, to: 248 }, learn: [[1,'tackle'],[5,'rockThrow'],[16,'rockSlide'],[22,'bulldoze'],[26,'harden']] },
+      246: { id: 246, name: '애버라스', types: ['rock','ground'], base: [50,64,50,45,50,41], evo: { lv: 30, to: 247 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'mudShot'],[15,'rockSlide'],[19,'harden']] },
+      247: { id: 247, name: '데기라스', types: ['rock','ground'], base: [70,84,70,65,70,51], evo: { lv: 55, to: 248 }, learn: [[1,'tackle'],[5,'rockThrow'],[16,'rockSlide'],[22,'bulldoze'],[26,'harden']] },
       252: { id: 252, name: '나무지기', types: ['grass'], base: [40,45,35,65,55,70], evo: { lv: 16, to: 253 }, learn: [[1,'tackle'],[5,'vineWhip'],[11,'razorLeaf'],[18,'sleepPowder']] },
       253: { id: 253, name: '나무돌이', types: ['grass'], base: [50,65,45,85,65,95], evo: { lv: 36, to: 254 }, learn: [[1,'tackle'],[5,'vineWhip'],[16,'razorLeaf'],[22,'energyBall'],[26,'synthesis']] },
       255: { id: 255, name: '아차모', types: ['fire'], base: [45,60,40,70,50,45], evo: { lv: 16, to: 256 }, learn: [[1,'tackle'],[5,'ember'],[11,'fireFang'],[18,'willOWisp']] },
@@ -1026,43 +1104,43 @@
       288: { id: 288, name: '발바로', types: ['normal'], base: [80,80,80,55,55,90], evo: { lv: 36, to: 289 }, learn: [[1,'tackle'],[16,'quickAttack'],[22,'bodySlam'],[26,'swordsDance']] },
       290: { id: 290, name: '토중몬', types: ['bug','ground'], base: [31,45,90,30,30,40], evo: { lv: 20, to: [291,292,[12,'swordsDance']] }, learn: [[1,'tackle'],[5,'bugBite'],[11,'mudShot'],[15,'quickAttack'],[19,'swordsDance']] },
       293: { id: 293, name: '소곤룡', types: ['normal'], base: [64,51,23,51,23,28], evo: { lv: 20, to: 294 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
-      294: { id: 294, name: '노공룡', types: ['normal'], base: [84,71,43,71,43,48], evo: { lv: 36, to: 295 }, learn: [[1,'tackle'],[16,'quickAttack'],[22,'bodySlam'],[26,'swordsDance']] },
+      294: { id: 294, name: '노공룡', types: ['normal'], base: [84,71,43,71,43,48], evo: { lv: 40, to: 295 }, learn: [[1,'tackle'],[16,'quickAttack'],[22,'bodySlam'],[26,'swordsDance']] },
       296: { id: 296, name: '마크탕', types: ['fighting'], base: [72,60,30,20,30,25], evo: { lv: 24, to: 297 }, learn: [[1,'tackle'],[5,'karateChop'],[11,'machPunch'],[18,'bulkUp']] },
       299: { id: 299, name: '코코파스', types: ['rock'], base: [30,45,135,45,90,30], evo: { lv: 30, to: 476 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'rockSlide'],[18,'harden']] },
       300: { id: 300, name: '에나비', types: ['normal'], base: [50,45,45,35,35,50], evo: { lv: 24, to: 301 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
-      304: { id: 304, name: '가보리', types: ['steel','rock'], base: [50,70,100,40,40,30], evo: { lv: 24, to: 305 }, learn: [[1,'tackle'],[5,'metalClaw'],[11,'rockThrow'],[15,'bulletPunch'],[19,'ironDefense']] },
-      305: { id: 305, name: '갱도라', types: ['steel','rock'], base: [60,90,140,50,50,40], evo: { lv: 38, to: 306 }, learn: [[1,'tackle'],[5,'metalClaw'],[16,'bulletPunch'],[22,'rockSlide'],[26,'ironDefense']] },
-      307: { id: 307, name: '요가랑', types: ['fighting','psychic'], base: [30,40,55,40,55,60], evo: { lv: 32, to: 308 }, learn: [[1,'tackle'],[5,'karateChop'],[11,'confusion'],[15,'machPunch'],[19,'bulkUp']] },
+      304: { id: 304, name: '가보리', types: ['steel','rock'], base: [50,70,100,40,40,30], evo: { lv: 32, to: 305 }, learn: [[1,'tackle'],[5,'metalClaw'],[11,'rockThrow'],[15,'bulletPunch'],[19,'ironDefense']] },
+      305: { id: 305, name: '갱도라', types: ['steel','rock'], base: [60,90,140,50,50,40], evo: { lv: 42, to: 306 }, learn: [[1,'tackle'],[5,'metalClaw'],[16,'bulletPunch'],[22,'rockSlide'],[26,'ironDefense']] },
+      307: { id: 307, name: '요가랑', types: ['fighting','psychic'], base: [30,40,55,40,55,60], evo: { lv: 37, to: 308 }, learn: [[1,'tackle'],[5,'karateChop'],[11,'confusion'],[15,'machPunch'],[19,'bulkUp']] },
       309: { id: 309, name: '썬더라이', types: ['electric'], base: [40,45,40,65,40,65], evo: { lv: 26, to: 310 }, learn: [[1,'tackle'],[5,'thunderShock'],[11,'spark'],[18,'thunderWave']] },
       406: { id: 406, name: '꼬몽울', types: ['grass','poison'], base: [40,30,35,50,70,55], evo: { lv: 14, to: 315 }, learn: [[1,'tackle'],[5,'vineWhip'],[11,'acid'],[15,'razorLeaf'],[19,'sleepPowder']] },
       315: { id: 315, name: '로젤리아', types: ['grass','poison'], base: [50,60,45,100,80,65], evo: { lv: 30, to: 407 }, learn: [[1,'tackle'],[5,'vineWhip'],[16,'razorLeaf'],[22,'sludgeBomb'],[26,'synthesis']] },
       316: { id: 316, name: '꼴깍몬', types: ['poison'], base: [70,43,53,43,53,40], evo: { lv: 26, to: 317 }, learn: [[1,'tackle'],[5,'acid'],[11,'bite'],[18,'toxic']] },
       318: { id: 318, name: '샤프니아', types: ['water','dark'], base: [45,90,20,65,20,65], evo: { lv: 30, to: 319 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'bite'],[15,'aquaJet'],[19,'recover']] },
-      320: { id: 320, name: '고래왕자', types: ['water'], base: [130,70,35,70,35,60], evo: { lv: 36, to: 321 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'aquaJet'],[18,'recover']] },
-      322: { id: 322, name: '둔타', types: ['fire','ground'], base: [60,60,40,65,45,35], evo: { lv: 32, to: 323 }, learn: [[1,'tackle'],[5,'ember'],[11,'mudShot'],[15,'fireFang'],[19,'willOWisp']] },
+      320: { id: 320, name: '고래왕자', types: ['water'], base: [130,70,35,70,35,60], evo: { lv: 40, to: 321 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'aquaJet'],[18,'recover']] },
+      322: { id: 322, name: '둔타', types: ['fire','ground'], base: [60,60,40,65,45,35], evo: { lv: 33, to: 323 }, learn: [[1,'tackle'],[5,'ember'],[11,'mudShot'],[15,'fireFang'],[19,'willOWisp']] },
       325: { id: 325, name: '피그점프', types: ['psychic'], base: [60,25,35,70,80,60], evo: { lv: 32, to: 326 }, learn: [[1,'tackle'],[5,'confusion'],[11,'psychic'],[18,'hypnosis']] },
-      328: { id: 328, name: '톱치', types: ['ground'], base: [45,100,45,45,45,10], evo: { lv: 28, to: 329 }, learn: [[1,'tackle'],[5,'mudShot'],[11,'bulldoze'],[18,'harden']] },
-      329: { id: 329, name: '비브라바', types: ['ground','dragon'], base: [50,70,50,50,50,70], evo: { lv: 40, to: 330 }, learn: [[1,'tackle'],[5,'mudShot'],[16,'bulldoze'],[22,'dragonClaw'],[26,'harden']] },
+      328: { id: 328, name: '톱치', types: ['ground'], base: [45,100,45,45,45,10], evo: { lv: 35, to: 329 }, learn: [[1,'tackle'],[5,'mudShot'],[11,'bulldoze'],[18,'harden']] },
+      329: { id: 329, name: '비브라바', types: ['ground','dragon'], base: [50,70,50,50,50,70], evo: { lv: 45, to: 330 }, learn: [[1,'tackle'],[5,'mudShot'],[16,'bulldoze'],[22,'dragonClaw'],[26,'harden']] },
       331: { id: 331, name: '선인왕', types: ['grass'], base: [50,85,40,85,40,35], evo: { lv: 32, to: 332 }, learn: [[1,'tackle'],[5,'vineWhip'],[11,'razorLeaf'],[18,'sleepPowder']] },
-      333: { id: 333, name: '파비코', types: ['normal','flying'], base: [45,40,60,40,75,50], evo: { lv: 32, to: 334 }, learn: [[1,'tackle'],[11,'gust'],[15,'quickAttack'],[19,'harden']] },
+      333: { id: 333, name: '파비코', types: ['normal','flying'], base: [45,40,60,40,75,50], evo: { lv: 35, to: 334 }, learn: [[1,'tackle'],[11,'gust'],[15,'quickAttack'],[19,'harden']] },
       339: { id: 339, name: '미꾸리', types: ['water','ground'], base: [50,48,43,46,41,60], evo: { lv: 30, to: 340 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'mudShot'],[15,'aquaJet'],[19,'recover']] },
       341: { id: 341, name: '가재군', types: ['water'], base: [43,80,65,50,35,35], evo: { lv: 30, to: 342 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'aquaJet'],[18,'recover']] },
-      343: { id: 343, name: '오뚝군', types: ['ground','psychic'], base: [40,40,55,40,70,55], evo: { lv: 34, to: 344 }, learn: [[1,'tackle'],[5,'mudShot'],[11,'confusion'],[15,'bulldoze'],[19,'harden']] },
-      345: { id: 345, name: '릴링', types: ['rock','grass'], base: [66,41,77,61,87,23], evo: { lv: 36, to: 346 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'vineWhip'],[15,'rockSlide'],[19,'harden']] },
-      347: { id: 347, name: '아노딥스', types: ['rock','bug'], base: [45,95,50,40,50,75], evo: { lv: 36, to: 348 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'bugBite'],[15,'rockSlide'],[19,'harden']] },
+      343: { id: 343, name: '오뚝군', types: ['ground','psychic'], base: [40,40,55,40,70,55], evo: { lv: 36, to: 344 }, learn: [[1,'tackle'],[5,'mudShot'],[11,'confusion'],[15,'bulldoze'],[19,'harden']] },
+      345: { id: 345, name: '릴링', types: ['rock','grass'], base: [66,41,77,61,87,23], evo: { lv: 40, to: 346 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'vineWhip'],[15,'rockSlide'],[19,'harden']] },
+      347: { id: 347, name: '아노딥스', types: ['rock','bug'], base: [45,95,50,40,50,75], evo: { lv: 40, to: 348 }, learn: [[1,'tackle'],[5,'rockThrow'],[11,'bugBite'],[15,'rockSlide'],[19,'harden']] },
       349: { id: 349, name: '빈티나', types: ['water'], base: [20,15,20,10,55,80], evo: { lv: 20, to: 350 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'aquaJet'],[18,'recover']] },
-      353: { id: 353, name: '어둠대신', types: ['ghost'], base: [44,75,35,63,33,45], evo: { lv: 34, to: 354 }, learn: [[1,'tackle'],[5,'shadowSneak'],[11,'shadowClaw'],[18,'willOWisp']] },
-      355: { id: 355, name: '해골몽', types: ['ghost'], base: [20,40,90,30,90,25], evo: { lv: 26, to: 356 }, learn: [[1,'tackle'],[5,'shadowSneak'],[11,'shadowClaw'],[18,'willOWisp']] },
+      353: { id: 353, name: '어둠대신', types: ['ghost'], base: [44,75,35,63,33,45], evo: { lv: 37, to: 354 }, learn: [[1,'tackle'],[5,'shadowSneak'],[11,'shadowClaw'],[18,'willOWisp']] },
+      355: { id: 355, name: '해골몽', types: ['ghost'], base: [20,40,90,30,90,25], evo: { lv: 37, to: 356 }, learn: [[1,'tackle'],[5,'shadowSneak'],[11,'shadowClaw'],[18,'willOWisp']] },
       356: { id: 356, name: '미라몽', types: ['ghost'], base: [40,70,130,60,130,25], evo: { lv: 38, to: 477 }, learn: [[1,'tackle'],[5,'shadowSneak'],[16,'shadowClaw'],[22,'shadowBall'],[26,'willOWisp']] },
       433: { id: 433, name: '랑딸랑', types: ['psychic'], base: [45,30,50,65,50,45], evo: { lv: 16, to: 358 }, learn: [[1,'tackle'],[5,'confusion'],[11,'psychic'],[18,'hypnosis']] },
       361: { id: 361, name: '눈꼬마', types: ['ice'], base: [50,50,50,50,50,50], evo: { lv: 32, to: [362,478,[12,'recover']] }, learn: [[1,'tackle'],[5,'powderSnow'],[11,'iceShard'],[18,'recover']] },
-      363: { id: 363, name: '대굴레오', types: ['ice','water'], base: [70,40,50,55,50,25], evo: { lv: 24, to: 364 }, learn: [[1,'tackle'],[5,'powderSnow'],[11,'waterGun'],[15,'iceShard'],[19,'recover']] },
-      364: { id: 364, name: '씨레오', types: ['ice','water'], base: [90,60,70,75,70,45], evo: { lv: 38, to: 365 }, learn: [[1,'tackle'],[5,'powderSnow'],[16,'iceShard'],[22,'bubbleBeam'],[26,'recover']] },
+      363: { id: 363, name: '대굴레오', types: ['ice','water'], base: [70,40,50,55,50,25], evo: { lv: 32, to: 364 }, learn: [[1,'tackle'],[5,'powderSnow'],[11,'waterGun'],[15,'iceShard'],[19,'recover']] },
+      364: { id: 364, name: '씨레오', types: ['ice','water'], base: [90,60,70,75,70,45], evo: { lv: 44, to: 365 }, learn: [[1,'tackle'],[5,'powderSnow'],[16,'iceShard'],[22,'bubbleBeam'],[26,'recover']] },
       366: { id: 366, name: '진주몽', types: ['water'], base: [35,64,85,74,55,32], evo: { lv: 26, to: [367,368,[12,'recover']] }, learn: [[1,'tackle'],[5,'waterGun'],[11,'bubbleBeam'],[18,'recover']] },
-      371: { id: 371, name: '아공이', types: ['dragon'], base: [45,75,60,40,30,50], evo: { lv: 26, to: 372 }, learn: [[1,'tackle'],[5,'dragonBreath'],[11,'dragonClaw'],[18,'dragonDance']] },
-      372: { id: 372, name: '쉘곤', types: ['dragon'], base: [65,95,100,60,50,50], evo: { lv: 40, to: 373 }, learn: [[1,'tackle'],[5,'dragonBreath'],[16,'dragonClaw'],[22,'outrage'],[26,'dragonDance']] },
+      371: { id: 371, name: '아공이', types: ['dragon'], base: [45,75,60,40,30,50], evo: { lv: 30, to: 372 }, learn: [[1,'tackle'],[5,'dragonBreath'],[11,'dragonClaw'],[18,'dragonDance']] },
+      372: { id: 372, name: '쉘곤', types: ['dragon'], base: [65,95,100,60,50,50], evo: { lv: 50, to: 373 }, learn: [[1,'tackle'],[5,'dragonBreath'],[16,'dragonClaw'],[22,'outrage'],[26,'dragonDance']] },
       374: { id: 374, name: '메탕', types: ['steel','psychic'], base: [40,55,80,35,60,30], evo: { lv: 20, to: 375 }, learn: [[1,'tackle'],[5,'metalClaw'],[11,'confusion'],[15,'bulletPunch'],[19,'ironDefense']] },
-      375: { id: 375, name: '메탕구', types: ['steel','psychic'], base: [60,75,100,55,80,50], evo: { lv: 38, to: 376 }, learn: [[1,'tackle'],[5,'metalClaw'],[16,'bulletPunch'],[22,'zenHeadbutt'],[26,'ironDefense']] },
+      375: { id: 375, name: '메탕구', types: ['steel','psychic'], base: [60,75,100,55,80,50], evo: { lv: 45, to: 376 }, learn: [[1,'tackle'],[5,'metalClaw'],[16,'bulletPunch'],[22,'zenHeadbutt'],[26,'ironDefense']] },
       387: { id: 387, name: '모부기', types: ['grass'], base: [55,68,64,45,55,31], evo: { lv: 18, to: 388 }, learn: [[1,'tackle'],[5,'vineWhip'],[11,'razorLeaf'],[18,'sleepPowder']] },
       388: { id: 388, name: '수풀부기', types: ['grass'], base: [75,89,85,55,65,36], evo: { lv: 32, to: 389 }, learn: [[1,'tackle'],[5,'vineWhip'],[16,'razorLeaf'],[22,'leafBlade'],[26,'synthesis']] },
       390: { id: 390, name: '불꽃숭이', types: ['fire'], base: [44,58,44,58,44,61], evo: { lv: 14, to: 391 }, learn: [[1,'tackle'],[5,'scratch'],[11,'ember'],[18,'willOWisp']] },
@@ -1084,17 +1162,17 @@
       422: { id: 422, name: '깝질무', types: ['water'], base: [76,48,48,57,62,34], evo: { lv: 30, to: 423 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'bubbleBeam'],[18,'recover']] },
       425: { id: 425, name: '흔들풍손', types: ['ghost','flying'], base: [90,50,34,60,44,70], evo: { lv: 28, to: 426 }, learn: [[1,'tackle'],[5,'shadowSneak'],[11,'gust'],[15,'shadowBall'],[19,'willOWisp']] },
       427: { id: 427, name: '이어롤', types: ['normal'], base: [55,66,44,44,56,85], evo: { lv: 24, to: 428 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
-      431: { id: 431, name: '나옹마', types: ['normal'], base: [49,55,42,42,37,85], evo: { lv: 34, to: 432 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
-      434: { id: 434, name: '스컹뿡', types: ['poison','dark'], base: [63,63,47,41,41,74], evo: { lv: 32, to: 435 }, learn: [[1,'tackle'],[5,'acid'],[11,'bite'],[18,'toxic']] },
+      431: { id: 431, name: '나옹마', types: ['normal'], base: [49,55,42,42,37,85], evo: { lv: 38, to: 432 }, learn: [[1,'tackle'],[11,'quickAttack'],[18,'harden']] },
+      434: { id: 434, name: '스컹뿡', types: ['poison','dark'], base: [63,63,47,41,41,74], evo: { lv: 34, to: 435 }, learn: [[1,'tackle'],[5,'acid'],[11,'bite'],[18,'toxic']] },
       436: { id: 436, name: '동미러', types: ['steel','psychic'], base: [57,24,86,24,86,23], evo: { lv: 33, to: 437 }, learn: [[1,'tackle'],[5,'metalClaw'],[11,'confusion'],[15,'bulletPunch'],[19,'ironDefense']] },
       443: { id: 443, name: '딥상어동', types: ['dragon','ground'], base: [58,70,45,40,45,42], evo: { lv: 24, to: 444 }, learn: [[1,'tackle'],[5,'dragonBreath'],[11,'mudShot'],[15,'dragonClaw'],[19,'dragonDance']] },
-      444: { id: 444, name: '한바이트', types: ['dragon','ground'], base: [68,90,65,50,55,82], evo: { lv: 40, to: 445 }, learn: [[1,'tackle'],[5,'dragonBreath'],[16,'dragonClaw'],[22,'bulldoze'],[26,'dragonDance']] },
+      444: { id: 444, name: '한바이트', types: ['dragon','ground'], base: [68,90,65,50,55,82], evo: { lv: 48, to: 445 }, learn: [[1,'tackle'],[5,'dragonBreath'],[16,'dragonClaw'],[22,'bulldoze'],[26,'dragonDance']] },
       447: { id: 447, name: '리오르', types: ['fighting'], base: [40,70,40,35,40,60], evo: { lv: 24, to: 448 }, learn: [[1,'tackle'],[5,'karateChop'],[11,'machPunch'],[18,'bulkUp']] },
       449: { id: 449, name: '히포포타스', types: ['ground'], base: [68,72,78,38,42,32], evo: { lv: 34, to: 450 }, learn: [[1,'tackle'],[5,'mudShot'],[11,'bulldoze'],[18,'harden']] },
-      451: { id: 451, name: '스콜피', types: ['poison','bug'], base: [40,50,90,30,55,65], evo: { lv: 36, to: 452 }, learn: [[1,'tackle'],[5,'acid'],[11,'bugBite'],[15,'bite'],[19,'toxic']] },
-      453: { id: 453, name: '삐딱구리', types: ['poison','fighting'], base: [48,61,40,61,40,50], evo: { lv: 34, to: 454 }, learn: [[1,'tackle'],[5,'acid'],[11,'karateChop'],[15,'bite'],[19,'toxic']] },
+      451: { id: 451, name: '스콜피', types: ['poison','bug'], base: [40,50,90,30,55,65], evo: { lv: 40, to: 452 }, learn: [[1,'tackle'],[5,'acid'],[11,'bugBite'],[15,'bite'],[19,'toxic']] },
+      453: { id: 453, name: '삐딱구리', types: ['poison','fighting'], base: [48,61,40,61,40,50], evo: { lv: 37, to: 454 }, learn: [[1,'tackle'],[5,'acid'],[11,'karateChop'],[15,'bite'],[19,'toxic']] },
       456: { id: 456, name: '형광어', types: ['water'], base: [49,49,56,49,61,66], evo: { lv: 31, to: 457 }, learn: [[1,'tackle'],[5,'waterGun'],[11,'aquaJet'],[18,'recover']] },
-      459: { id: 459, name: '눈쓰개', types: ['grass','ice'], base: [60,62,50,62,60,40], evo: { lv: 36, to: 460 }, learn: [[1,'tackle'],[5,'vineWhip'],[11,'powderSnow'],[15,'razorLeaf'],[19,'sleepPowder']] },
+      459: { id: 459, name: '눈쓰개', types: ['grass','ice'], base: [60,62,50,62,60,40], evo: { lv: 40, to: 460 }, learn: [[1,'tackle'],[5,'vineWhip'],[11,'powderSnow'],[15,'razorLeaf'],[19,'sleepPowder']] },
       3: { id: 3, name: '이상해꽃', types: ['grass','poison'], base: [80,82,83,100,100,80], evo: null, learn: [[1,'razorLeaf'],[15,'energyBall'],[28,'poisonJab'],[36,'gigaDrain'],[40,'synthesis']] },
       6: { id: 6, name: '리자몽', types: ['fire','flying'], base: [78,84,78,109,85,100], evo: null, learn: [[1,'fireFang'],[15,'flamethrower'],[28,'airSlash'],[32,'willOWisp']] },
       9: { id: 9, name: '거북왕', types: ['water'], base: [79,83,100,85,105,78], evo: null, learn: [[1,'bubbleBeam'],[15,'surf'],[28,'iceBeam'],[32,'amnesia']] },
@@ -1555,7 +1633,7 @@
     }
 
     function generateEnemyParty(floor, count = 6) {
-      const lv = 5 + (floor - 1) * 2;
+      const lv = floor + 2;
       const party = [];
       for (let i = 0; i < count; i++) {
         const spId = pickRandomSpeciesForLevel(lv);
@@ -1570,9 +1648,9 @@
       const allyPicks = [...BASE_STARTERS].sort(() => Math.random() - 0.5).slice(0, 2);
       run = {
         floor: 1,
-        lv: 5,
+        lv: 3,
         roomCode: Math.random().toString(36).slice(2, 6).toUpperCase(),
-        party: ids.map(id => createMon(id, 5)),
+        party: ids.map(id => createMon(id, 3)),
         lastEnemyParty: [],
         bag: [],
         allies: [
@@ -1733,7 +1811,7 @@
     }
 
     function getDefeatBackFloor(floor) {
-      const checkpoint = Math.floor((Math.max(1, floor) - 1) / 10) * 10 + 1;
+      const checkpoint = Math.floor((Math.max(1, floor) - 1) / 8) * 8 + 1;
       return Math.max(checkpoint, floor - 2);
     }
 
@@ -2010,7 +2088,7 @@
     // ===================== 1v1 AUTO BATTLE LOOP =====================
     async function startFloorBattle(floor) {
       run.floor = floor;
-      run.lv = 5 + (floor - 1) * 2;
+      run.lv = floor + 2;
       run.abort = false;
       if (typeof syncMyProgressToMp === 'function') syncMyProgressToMp(floor);
       isPaused = false;
@@ -2365,7 +2443,7 @@
     }
 
     async function levelUpParty() {
-      const targetLv = run.lv + 2;
+      const targetLv = run.floor + 3;
       run.lv = targetLv;
       for (const mon of run.party) {
         const oldLv = mon.lv;
@@ -2394,8 +2472,15 @@
           mon.hp = mon.stats.hp;
         }
         // New move check
-        for (const [mlv, mk] of DEX[mon.id].learn) {
-          if (mlv > oldLv && mlv <= mon.lv && !mon.moves.includes(mk)) {
+        const candLearn = [...DEX[mon.id].learn];
+        if (mon.lv >= 40 && Math.floor(mon.lv / 5) > Math.floor(oldLv / 5)) {
+          const tmPool = getCompatibleTMs(mon).filter(k => !mon.moves.includes(k));
+          if (tmPool.length) {
+            candLearn.push([mon.lv, tmPool[Math.floor(Math.random() * tmPool.length)]]);
+          }
+        }
+        for (const [mlv, mk] of candLearn) {
+          if (mlv > oldLv && mlv <= mon.lv && !mon.moves.includes(mk) && MOVES[mk]) {
             if (mon.moves.length < 4) {
               mon.moves.push(mk);
             } else {
@@ -2413,6 +2498,221 @@
     }
 
     // ===================== FLOOR CLEAR: SCOUT 1 ENEMY =====================
+    // ===================== TM SHOP (20 BP, FULL CATALOG + COMPATIBILITY) =====================
+    const TM_COST = 20;
+    const TM_COMPAT_TYPES = {
+      // 노말 (Normal)
+      bodySlam:     ['normal', 'ground', 'water', 'grass', 'poison', 'fighting', 'rock', 'dragon'],
+      returnAtk:    ['normal', 'fire', 'water', 'grass', 'electric', 'ice', 'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel'],
+      quickAttack:  ['normal', 'electric', 'flying', 'bug', 'fighting', 'grass', 'fire', 'water'],
+      doubleEdge:   ['normal', 'fighting', 'ground', 'rock', 'steel', 'grass', 'fire', 'water'],
+      hyperVoice:   ['normal', 'psychic', 'ghost', 'dark', 'dragon', 'water', 'flying'],
+      extremeSpeed: ['normal', 'dragon', 'fire', 'electric', 'fighting', 'flying'],
+      gigaImpact:   ['normal', 'fighting', 'ground', 'rock', 'steel', 'dragon', 'dark', 'fire', 'water'],
+      hyperBeam:    ['normal', 'psychic', 'dragon', 'fire', 'water', 'electric', 'ice', 'ghost', 'dark', 'rock', 'steel'],
+      // 불꽃 (Fire)
+      firePunch:    ['fire', 'fighting', 'normal', 'rock', 'ground', 'electric'],
+      flamethrower: ['fire', 'dragon', 'normal'],
+      fireBlast:    ['fire', 'dragon', 'rock', 'ground'],
+      flareBlitz:   ['fire', 'fighting', 'normal'],
+      heatWave:     ['fire', 'flying', 'dragon'],
+      lavaPlume:    ['fire', 'rock', 'ground'],
+      blazeKick:    ['fire', 'fighting'],
+      // 물 (Water)
+      waterPulse:   ['water', 'ice', 'psychic', 'normal', 'dragon', 'ghost'],
+      waterfall:    ['water', 'ice', 'dragon'],
+      aquaTail:     ['water', 'dragon', 'ground', 'normal'],
+      surf:         ['water', 'ice', 'dragon', 'normal', 'ground'],
+      hydroPump:    ['water', 'ice', 'dragon'],
+      // 풀 (Grass)
+      energyBall:   ['grass', 'bug', 'psychic', 'ghost', 'normal'],
+      gigaDrain:    ['grass', 'bug', 'poison', 'ghost'],
+      leafBlade:    ['grass', 'bug', 'fighting', 'dark'],
+      seedBomb:     ['grass', 'ground', 'normal', 'bug'],
+      woodHammer:   ['grass', 'rock', 'ground'],
+      solarBeam:    ['grass', 'fire', 'psychic', 'bug'],
+      // 전기 (Electric)
+      thunderPunch: ['electric', 'fighting', 'normal', 'fire', 'steel', 'ice'],
+      thunderbolt:  ['electric', 'steel', 'psychic', 'normal', 'ghost', 'dragon'],
+      discharge:    ['electric', 'steel'],
+      thunder:      ['electric', 'steel', 'psychic', 'dragon'],
+      voltTackle:   ['electric'],
+      // 얼음 (Ice)
+      iceShard:     ['ice', 'water'],
+      avalanche:    ['ice', 'water', 'rock', 'ground'],
+      icePunch:     ['water', 'ice', 'fighting', 'normal', 'psychic', 'ghost', 'dark'],
+      iceBeam:      ['water', 'ice', 'psychic', 'normal', 'ghost', 'dragon'],
+      blizzard:     ['water', 'ice', 'dragon'],
+      // 격투 (Fighting)
+      machPunch:    ['fighting', 'normal', 'fire'],
+      brickBreak:   ['fighting', 'normal', 'rock', 'ground', 'steel', 'water', 'dark', 'dragon'],
+      drainPunch:   ['fighting', 'normal', 'grass', 'poison', 'ghost', 'dark'],
+      auraSphere:   ['fighting', 'psychic', 'ghost', 'steel', 'dragon'],
+      crossChop:    ['fighting', 'normal', 'dark', 'rock'],
+      closeCombat:  ['fighting', 'normal', 'dark', 'fire'],
+      superpower:   ['fighting', 'normal', 'ground', 'rock', 'steel', 'water', 'dragon'],
+      focusBlast:   ['fighting', 'psychic', 'ghost', 'dark', 'normal', 'fire'],
+      // 독 (Poison)
+      crossPoison:  ['poison', 'bug', 'dark', 'flying'],
+      poisonJab:    ['poison', 'bug', 'fighting', 'ground', 'dark', 'water'],
+      sludgeBomb:   ['poison', 'grass', 'bug', 'ghost', 'ground', 'water'],
+      gunkShot:     ['poison', 'ground', 'normal', 'fighting'],
+      // 땅 (Ground)
+      bulldoze:     ['ground', 'rock', 'steel', 'normal', 'fighting', 'dragon'],
+      dig:          ['ground', 'rock', 'normal', 'fire', 'grass', 'bug', 'dark', 'fighting'],
+      boneRush:     ['ground', 'rock', 'fighting'],
+      earthPower:   ['ground', 'rock', 'steel', 'fire', 'dragon'],
+      earthquake:   ['ground', 'rock', 'steel', 'dragon', 'fighting', 'fire', 'normal', 'grass'],
+      // 바위 (Rock)
+      rockTomb:     ['rock', 'ground', 'fighting', 'steel', 'normal'],
+      rockSlide:    ['rock', 'ground', 'fighting', 'steel', 'normal', 'dragon'],
+      powerGem:     ['rock', 'psychic', 'ghost', 'electric'],
+      stoneEdge:    ['rock', 'ground', 'fighting', 'steel', 'dragon'],
+      headSmash:    ['rock', 'ground', 'steel'],
+      // 비행 (Flying)
+      aerialAce:    ['flying', 'bug', 'fighting', 'normal', 'dark', 'dragon', 'steel'],
+      airSlash:     ['flying', 'psychic', 'bug', 'dragon'],
+      drillPeck:    ['flying'],
+      braveBird:    ['flying'],
+      skyAttack:    ['flying'],
+      // 에스퍼 (Psychic)
+      psybeam:      ['psychic', 'ghost', 'bug', 'water'],
+      psychoCut:    ['psychic', 'fighting', 'dark', 'bug', 'ghost'],
+      zenHeadbutt:  ['psychic', 'normal', 'fighting', 'steel', 'water', 'rock', 'dragon'],
+      extrasensory: ['psychic', 'ghost', 'fire', 'grass'],
+      psychic:      ['psychic', 'ghost', 'poison', 'normal', 'water', 'grass'],
+      // 벌레 (Bug)
+      silverWind:   ['bug', 'flying', 'psychic', 'grass'],
+      signalBeam:   ['bug', 'electric', 'psychic', 'water'],
+      xScissor:     ['bug', 'grass', 'dark', 'steel', 'fighting', 'rock'],
+      bugBuzz:      ['bug', 'flying', 'grass'],
+      megahorn:     ['bug', 'ground', 'rock', 'steel', 'grass', 'water'],
+      // 고스트 (Ghost)
+      shadowSneak:  ['ghost', 'dark', 'psychic'],
+      shadowPunch:  ['ghost', 'fighting', 'dark', 'normal'],
+      ominousWind:  ['ghost', 'psychic', 'dark', 'flying'],
+      shadowClaw:   ['ghost', 'dark', 'normal', 'fighting', 'dragon', 'steel'],
+      shadowBall:   ['ghost', 'psychic', 'dark', 'normal', 'poison'],
+      // 드래곤 (Dragon)
+      dragonClaw:   ['dragon', 'steel', 'dark', 'fire', 'flying'],
+      dragonPulse:  ['dragon', 'water', 'fire', 'steel', 'rock'],
+      dragonRush:   ['dragon', 'ground', 'flying'],
+      outrage:      ['dragon', 'fire', 'fighting', 'ground'],
+      dracoMeteor:  ['dragon'],
+      // 악 (Dark)
+      nightSlash:   ['dark', 'bug', 'flying', 'fighting', 'ghost', 'steel'],
+      payback:      ['dark', 'fighting', 'ghost', 'rock', 'steel', 'normal'],
+      crunch:       ['dark', 'dragon', 'ground', 'rock', 'fire', 'water', 'normal'],
+      darkPulse:    ['dark', 'ghost', 'poison', 'dragon', 'psychic'],
+      suckerPunch:  ['dark', 'ghost', 'bug', 'fighting', 'normal'],
+      // 강철 (Steel)
+      bulletPunch:  ['steel', 'fighting'],
+      steelWing:    ['steel', 'flying', 'dragon'],
+      ironHead:     ['steel', 'rock', 'ground', 'dragon', 'normal', 'fighting'],
+      gyroBall:     ['steel', 'rock', 'ground', 'normal', 'bug'],
+      flashCannon:  ['steel', 'electric', 'ice', 'rock', 'water'],
+      ironTail:     ['steel', 'normal', 'ground', 'rock', 'dragon', 'electric', 'fire', 'water'],
+      meteorMash:   ['steel', 'rock', 'fighting', 'psychic'],
+    };
+    const TM_LIST = Object.keys(TM_COMPAT_TYPES).filter(k => typeof MOVES !== 'undefined' && MOVES[k] && MOVES[k].cat !== 'status' && MOVES[k].pwr > 0);
+    let selectedTmKey = null;
+
+    function canMonLearnTM(mon, tmKey) {
+      if (!mon || !TM_COMPAT_TYPES[tmKey] || !MOVES[tmKey]) return false;
+      const allowed = TM_COMPAT_TYPES[tmKey];
+      return (mon.types || []).some(t => allowed.includes(t));
+    }
+
+    function getCompatibleTMs(mon) {
+      return TM_LIST.filter(k => canMonLearnTM(mon, k));
+    }
+
+    function renderTmModal() {
+      const bpEl = document.getElementById('tm-bp-val');
+      if (bpEl) bpEl.textContent = String(save.bp || 0);
+      const listEl = document.getElementById('tm-list-grid');
+      if (listEl) {
+        listEl.innerHTML = '';
+        TM_LIST.forEach(mk => {
+          const mv = MOVES[mk];
+          if (!mv) return;
+          const isSel = selectedTmKey === mk;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `text-left rounded-xl p-2 border-2 transition ${isSel ? 'border-fuchsia-400 bg-fuchsia-500/25' : 'border-slate-700 bg-slate-800 hover:border-fuchsia-400/70'}`;
+          b.innerHTML = `<div class="flex items-center justify-between gap-1">
+              <span class="flex items-center gap-1 min-w-0">${moveCatBadge(mv)}<span class="font-black text-[11px] text-white truncate">${mv.name}</span></span>
+            </div>
+            <div class="text-[9px] text-slate-300 mt-0.5">${TYPE_META[mv.type].ko}${mv.pwr ? ` · 위력 ${mv.pwr}` : ' · 보조'} · PP ${getMoveMaxPP(mk)}</div>`;
+          b.addEventListener('click', () => {
+            sfxClick();
+            selectedTmKey = isSel ? null : mk;
+            document.getElementById('tm-msg').textContent = '';
+            renderTmModal();
+          });
+          listEl.appendChild(b);
+        });
+      }
+
+      const pTitle = document.getElementById('tm-party-title');
+      const pGrid = document.getElementById('tm-party-grid');
+      if (!pGrid) return;
+      pGrid.innerHTML = '';
+      if (!selectedTmKey) {
+        if (pTitle) pTitle.textContent = '먼저 위에서 기술머신을 선택하세요. (각 20 BP)';
+        return;
+      }
+      const mv = MOVES[selectedTmKey];
+      if (!run || !run.party) {
+        if (pTitle) pTitle.textContent = '게임을 시작한 뒤 기술머신을 가르칠 수 있습니다.';
+        return;
+      }
+      if (pTitle) pTitle.textContent = `[${mv.name}] 호환 포켓몬을 클릭해 구매·습득 (20 BP)`;
+      run.party.forEach(mon => {
+        const compat = canMonLearnTM(mon, selectedTmKey);
+        const already = (mon.moves || []).includes(selectedTmKey);
+        const canAfford = (save.bp || 0) >= TM_COST;
+        const ok = compat && !already && canAfford;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.disabled = !ok;
+        b.className = `text-left rounded-xl p-2.5 border-2 transition flex items-center gap-2.5 ${
+          already ? 'border-slate-700 bg-slate-900/60 opacity-50 cursor-not-allowed' :
+          !compat ? 'border-slate-800 bg-slate-950/60 opacity-40 cursor-not-allowed' :
+          !canAfford ? 'border-rose-500/40 bg-slate-900 opacity-60 cursor-not-allowed' :
+          'border-emerald-400 bg-slate-800 hover:bg-emerald-950/50 cursor-pointer'
+        }`;
+        b.innerHTML = `<div class="w-11 h-11 shrink-0">${spriteHTML(mon)}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-black text-xs text-white truncate">${mon.name} <span class="text-sky-300 font-mono">Lv.${mon.lv}</span></span>
+              <span class="text-[9px] font-black shrink-0 ${already ? 'text-slate-400' : compat ? (canAfford ? 'text-emerald-300' : 'text-rose-300') : 'text-rose-400'}">${already ? '이미 보유' : compat ? (canAfford ? '습득 가능!' : 'BP 부족') : '습득 불가'}</span>
+            </div>
+            <div class="flex gap-1 mt-0.5">${typeBadges(mon.types)}</div>
+          </div>`;
+        b.addEventListener('click', async () => {
+          if (!ok) return;
+          sfxClick();
+          save.bp -= TM_COST;
+          persist();
+          const learnedKey = selectedTmKey;
+          selectedTmKey = null;
+          document.getElementById('modal-tm').classList.add('hidden');
+          if (mon.moves.length < 4) {
+            mon.moves.push(learnedKey);
+            ensurePP(mon);
+            sfxWin();
+          } else {
+            await askMoveReplace(mon, learnedKey);
+            ensurePP(mon);
+          }
+          if (!document.getElementById('screen-scout').classList.contains('hidden')) renderScoutScreen();
+          if (authUser) saveGameToCloud(true);
+        });
+        pGrid.appendChild(b);
+      });
+    }
+
     const BP_SHOP_ITEMS = [
       { id: 'leftovers',    name: '먹다남은음식',   short: '음식',   cost: 50, desc: '매 턴 HP 1/16 회복',      type: 'hold' },
       { id: 'lifeorb',      name: '생명의구슬',     short: '생구',   cost: 50, desc: '공격 1.3배·반동 10%',     type: 'hold' },
@@ -2789,10 +3089,22 @@
 
     function proceedAfterScout() {
       const nextFloor = run.floor + 1;
-      playStairClimb(nextFloor, () => {
-        if (nextFloor % 10 === 0) openGymPrep(nextFloor);
-        else startFloorBattle(nextFloor);
-      });
+      const goNext = () => {
+        playStairClimb(nextFloor, () => {
+          if (nextFloor === 65) {
+            openRedGreenFinal();
+          } else if (nextFloor > 0 && nextFloor % 8 === 0 && nextFloor <= 64) {
+            openGymPrep(nextFloor);
+          } else {
+            startFloorBattle(nextFloor);
+          }
+        });
+      };
+      // Random Legendary 2:1 Raid trigger (5% chance, 5-floor cooldown, floors 3..63 non-gym)
+      if (typeof maybeTriggerLegendaryRaid === 'function' && maybeTriggerLegendaryRaid(nextFloor, goNext)) {
+        return;
+      }
+      goNext();
     }
 
     // ===================== FIREBASE MULTIPLAYER ROOM =====================
@@ -2995,8 +3307,8 @@
         const ruleBox = document.getElementById('mp-gym-rule-box');
         if (ruleBox) {
           ruleBox.textContent = effCount === 1
-            ? `1인 모드 · 10층 관장전에 내 포켓몬 ${perP}마리 전부 출전 (6:6)`
-            : `${effCount}인 모드 · 10층 관장전에 각자 ${perP}마리씩 출전 (총 6:6)`;
+            ? `1인 모드 · 8층 관장전에 내 포켓몬 ${perP}마리 전부 출전 (6:6)`
+            : `${effCount}인 모드 · 8층 관장전에 각자 ${perP}마리씩 출전 (총 6:6)`;
         }
         const hostStartBtn = document.getElementById('btn-mp-start-game');
         const guestNote = document.getElementById('mp-guest-wait-note');
@@ -3059,7 +3371,7 @@
           const [pid, p] = entries[i];
           const isMe = pid === mp.pid;
           const fl = p.floor || 1;
-          const cap = Math.max(10, Math.ceil(fl / 10) * 10);
+          const cap = Math.max(8, Math.ceil(fl / 8) * 8);
           const pct = Math.min(100, Math.round((fl / cap) * 100));
           const aceId = p.aceId || 25;
           cards.push(`<div class="rounded-xl px-2 py-1.5 border ${isMe ? 'border-amber-400/70 bg-amber-400/10' : 'border-slate-700 bg-slate-800/80'} flex items-center gap-1.5 min-w-0">
@@ -3348,7 +3660,8 @@
           if (!val || !Array.isArray(val.team)) return;
           pendingLeaderName = val.leaderName || pendingLeaderName;
           pendingGymTeam = val.team.map(hydrateMonFromMp);
-          document.getElementById('gym-prep-leader-name').textContent = pendingLeaderName;
+          const _gFloor = Number(gymFloorNum || (run && run.floor) || 8);
+          const _gTier = Math.max(1, Math.floor(_gFloor / 8)); const _gHpM = Math.min(2.6, 2.0 + (_gTier - 1) * 0.1).toFixed(1); const _gBonus = _gTier <= 1 ? 0 : Math.min(18, (_gTier - 1) * 4); document.getElementById('gym-prep-leader-name').textContent = `${pendingLeaderName} (난이도 Lv.${_gTier}${_gBonus ? ' · 전능력 +' + _gBonus : ''} · HP ${_gHpM}x)`;
           document.getElementById('gym-enemy-preview').innerHTML = pendingGymTeam.map(m => `
             <div class="rounded-lg p-2 bg-slate-900 border border-rose-500/40 text-center">
               <div class="w-11 h-11 mx-auto">${spriteHTML(m)}</div>
@@ -3512,7 +3825,7 @@
 
     // ===================== STAIR CLIMB =====================
     function playStairClimb(destFloor, onDone) {
-      document.getElementById('climb-title').textContent = destFloor % 10 === 0
+      document.getElementById('climb-title').textContent = destFloor === 65 ? '최종 65층 · 레드 & 그린 2:2 결전으로 올라가는 중!' : destFloor % 8 === 0
         ? `${destFloor}층 체육관 관장전으로 올라가는 중!`
         : `${destFloor}층으로 계단을 올라가는 중...`;
       document.getElementById('climb-dest').textContent = `${destFloor}층`;
@@ -3523,7 +3836,7 @@
       void sp.offsetWidth;
       sp.classList.add('anim-stair');
 
-      const cap = Math.max(10, Math.ceil(destFloor / 10) * 10);
+      const cap = Math.max(8, Math.ceil(destFloor / 8) * 8);
       syncMyProgressToMp(destFloor);
       let cards;
       if (mp.connected && Object.keys(mp.players || {}).length > 0) {
@@ -3567,35 +3880,60 @@
     function openGymPrep(floor) {
       gymFloorNum = floor;
       gymPicks = [];
-      pendingLeaderName = GYM_LEADERS[(Math.floor(floor / 10) - 1) % GYM_LEADERS.length];
+      const gymTier = Math.max(1, Math.floor(floor / 8));
+      pendingLeaderName = GYM_LEADERS[(gymTier - 1) % GYM_LEADERS.length];
       pendingGymTeam = generateEnemyParty(floor, 6);
-      // Mark top 2 BST as Gym Leader Aces: Lv.+3 + random held item!
-      const aceIndices = pendingGymTeam
+      // Progressive difficulty scaling per Gym tier (challenging yet winnable!)
+      const aceCount = gymTier >= 3 ? 3 : 2;
+      const aceLvBonus = Math.min(6, 1 + gymTier);           // 8F:+2, 16F:+3, 24F:+4, 32F:+5, 40F+:+6
+      const bonusAll = gymTier <= 1 ? 0 : Math.min(18, (gymTier - 1) * 4); // 8F:0, 16F:+4, 24F:+8, 32F:+12...
+      const totalItems = Math.min(6, gymTier === 1 ? 2 : gymTier + 1);     // 8F:2, 16F:3, 24F:4, 32F:5, 40F+:6
+      const gymHpMult = Math.min(2.6, 2.0 + (gymTier - 1) * 0.1);          // 8F:2.0x, 16F:2.1x, 24F:2.2x...
+
+      const sortedByBst = pendingGymTeam
         .map((m, i) => ({ i, tot: monStatTotal(m) }))
         .sort((a, b) => b.tot - a.tot)
-        .slice(0, 2)
         .map(x => x.i);
-      aceIndices.forEach(ai => {
+
+      pendingGymTeam.forEach(pm => {
+        pm.gymTier = gymTier;
+        pm.gymHpMult = gymHpMult;
+        if (bonusAll > 0) {
+          pm.bonusStats = { hp: bonusAll, atk: bonusAll, def: bonusAll, spa: bonusAll, spd: bonusAll, spe: bonusAll };
+          pm.stats = calcStats(pm.id, pm.lv, pm.bonusStats);
+          pm.maxHp = pm.stats.hp;
+          pm.hp = pm.stats.hp;
+        }
+      });
+
+      const assignGymItem = (pm) => {
+        const typeMatch = BP_SHOP_ITEMS.find(x => x.type === 'hold' && x.boostType && pm.types.includes(x.boostType));
+        const pool = ['leftovers', 'lifeorb', 'sash', 'scarf'];
+        if (typeMatch) pool.push(typeMatch.id);
+        pm.item = pool[Math.floor(Math.random() * pool.length)];
+      };
+
+      sortedByBst.slice(0, aceCount).forEach(ai => {
         const am = pendingGymTeam[ai];
         am.isAce = true;
-        am.lv += 3;
+        am.lv += aceLvBonus;
         am.stats = calcStats(am.id, am.lv, am.bonusStats);
         am.maxHp = am.stats.hp;
         am.hp = am.stats.hp;
-        const typeMatch = BP_SHOP_ITEMS.find(x => x.type === 'hold' && x.boostType && am.types.includes(x.boostType));
-        const pool = ['leftovers', 'lifeorb', 'sash', 'scarf'];
-        if (typeMatch) pool.push(typeMatch.id);
-        am.item = pool[Math.floor(Math.random() * pool.length)];
+        assignGymItem(am);
+      });
+      sortedByBst.slice(aceCount, totalItems).forEach(ii => {
+        assignGymItem(pendingGymTeam[ii]);
       });
       const needInit = Math.min(getGymPicksRequired(), run.party.length);
       document.getElementById('gym-prep-title').textContent = needInit >= 6 ? `${floor}층 체육관 관장전 · 내 포켓몬 ${needInit}마리 전부 출전 (6:6)!` : `${floor}층 체육관 관장전 · 카운터 ${needInit}마리를 고르세요! (총 6:6)`;
       if (needInit >= run.party.length) gymPicks = run.party.map((_, i) => i);
-      document.getElementById('gym-prep-leader-name').textContent = pendingLeaderName;
+      const _gTier = Math.max(1, Math.floor(floor / 8)); const _gHpM = Math.min(2.6, 2.0 + (_gTier - 1) * 0.1).toFixed(1); const _gBonus = _gTier <= 1 ? 0 : Math.min(18, (_gTier - 1) * 4); document.getElementById('gym-prep-leader-name').textContent = `${pendingLeaderName} (난이도 Lv.${_gTier}${_gBonus ? ' · 전능력 +' + _gBonus : ''} · HP ${_gHpM}x)`;
       document.getElementById('gym-enemy-preview').innerHTML = pendingGymTeam.map(m => {
         const itObj = m.item ? getItemObj(m.item) : null;
         return `
         <div class="rounded-lg p-2 bg-slate-900 border ${m.isAce ? 'border-amber-400 ring-1 ring-amber-400/50' : 'border-rose-500/40'} text-center">
-          ${m.isAce ? '<div class="text-[9px] font-black text-amber-300">👑 에이스 Lv.+3</div>' : ''}
+          ${m.isAce ? '<div class="text-[9px] font-black text-amber-300">👑 에이스</div>' : ''}
           <div class="w-11 h-11 mx-auto">${spriteHTML(m)}</div>
           <div class="font-black text-[11px] text-white truncate mt-0.5">${m.name}</div>
           <div class="text-[9px] ${m.isAce ? 'text-amber-300 font-bold' : 'text-rose-300'} font-mono">Lv.${m.lv}${itObj ? ` · ${itObj.short}` : ''}</div>
@@ -3804,19 +4142,25 @@
       const pids = Array.isArray(ownerPids) && ownerPids.length === team.length ? ownerPids : owners.map(() => 'HOST');
       let turnReqSeq = 0;
       gymFloorNum = floorNum;
-      const leaderName = pendingLeaderName || GYM_LEADERS[(Math.floor(floorNum / 10) - 1) % GYM_LEADERS.length];
+      const leaderName = pendingLeaderName || GYM_LEADERS[(Math.floor(floorNum / 8) - 1) % GYM_LEADERS.length];
+      const gymTier = Math.max(1, Math.floor(floorNum / 8));
+      const gymHpMult = Math.min(2.6, 2.0 + (gymTier - 1) * 0.1);
       const gymTeam = pendingGymTeam.length === 6
         ? pendingGymTeam.map(m => {
             const c = createMon(m.id, m.lv, m.moves);
             c.item = m.item || null;
             c.isAce = !!m.isAce;
+            if (m.bonusStats) {
+              c.bonusStats = { ...m.bonusStats };
+              c.stats = calcStats(c.id, c.lv, c.bonusStats);
+            }
             return c;
           })
         : generateEnemyParty(floorNum, 6);
 
-      // Apply 3x HP rule for epic long Gym Leader battles!
+      // Player 2x HP, Gym Leader scales smoothly (2.0x -> 2.1x -> 2.2x ... cap 2.6x)
       team.forEach(m => { m.maxHp = m.stats.hp * 2; m.hp = m.maxHp; m.status = null; m.sashUsed = false; resetPP(m); });
-      gymTeam.forEach(m => { m.maxHp = m.stats.hp * 2; m.hp = m.maxHp; m.status = null; m.sashUsed = false; resetPP(m); });
+      gymTeam.forEach(m => { m.maxHp = Math.round(m.stats.hp * gymHpMult); m.hp = m.maxHp; m.status = null; m.sashUsed = false; resetPP(m); });
 
       const statsByOwner = {};
       ownerOrder.forEach(o => { statsByOwner[o] = { kills: 0, dmg: 0, evades: 0 }; });
@@ -4289,7 +4633,7 @@
       const allyPicks = [...BASE_STARTERS].sort(() => Math.random() - 0.5).slice(0, 2);
       run = {
         floor: sr.floor || 1,
-        lv: sr.lv || (5 + ((sr.floor || 1) - 1) * 2),
+        lv: sr.lv || ((sr.floor || 1) + 2),
         roomCode: mp.connected ? mp.roomCode : 'SOLO',
         party,
         bag: Array.isArray(sr.bag) ? [...sr.bag] : [],
@@ -4302,7 +4646,7 @@
       };
       updateBagHeaderCount();
       document.getElementById('modal-auth').classList.add('hidden');
-      if (run.floor > 0 && run.floor % 10 === 0) openGymPrep(run.floor);
+      if (run.floor > 0 && run.floor % 8 === 0) openGymPrep(run.floor);
       else playStairClimb(run.floor, () => startFloorBattle(run.floor));
     }
 
@@ -4436,7 +4780,7 @@
         run.abort = true;
         setTimeout(() => {
           run.abort = false;
-          if (run.floor > 0 && run.floor % 10 === 0) openGymPrep(run.floor);
+          if (run.floor > 0 && run.floor % 8 === 0) openGymPrep(run.floor);
           else startFloorBattle(run.floor || 1);
         }, 80);
       } else if (inGym) {
@@ -4494,6 +4838,15 @@
     document.getElementById('btn-auth-load-now').addEventListener('click', () => { sfxClick(); loadCloudSaveIntoGame(); });
     document.getElementById('btn-save-cloud').addEventListener('click', () => { sfxClick(); saveGameToCloud(false); });
     document.getElementById('btn-continue-save').addEventListener('click', () => { sfxClick(); loadCloudSaveIntoGame(); });
+        document.getElementById('btn-tm-open').addEventListener('click', () => {
+      sfxClick();
+      selectedTmKey = null;
+      const msgEl = document.getElementById('tm-msg');
+      if (msgEl) msgEl.textContent = '';
+      renderTmModal();
+      document.getElementById('modal-tm').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-tm').addEventListener('click', () => document.getElementById('modal-tm').classList.add('hidden'));
         document.getElementById('btn-bag-open').addEventListener('click', () => {
       sfxClick();
       selectedBagIdx = null;
@@ -4552,5 +4905,1249 @@
       showScreen('start');
     });
   </script>
+
+  <!-- Modal: Battle Frontier (Friendly PvP / Exhibition) -->
+  <div id="modal-frontier" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-rose-500/60 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-rose-300">⚔️ 배틀프론티어 · 이벤트 매치</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">현재 파티 복사본으로 진행되어 층·HP·PP·BP에 영향이 없습니다!</p>
+        </div>
+        <button id="btn-frontier-close" type="button" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">← 닫기</button>
+      </div>
+      <div id="frontier-invite-banner" class="hidden rounded-xl border border-amber-400/70 bg-amber-950/50 p-3 flex items-center justify-between gap-2">
+        <div class="text-xs text-amber-200 font-bold" id="frontier-invite-text">친구의 도전장이 도착했습니다!</div>
+        <div class="flex gap-1.5 shrink-0">
+          <button id="btn-frontier-accept" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">⚔️ 수락</button>
+          <button id="btn-frontier-decline" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold">거절</button>
+        </div>
+      </div>
+      <div id="frontier-status" class="text-xs text-slate-300 bg-slate-800/70 border border-slate-700 rounded-xl px-3 py-2"></div>
+      <div id="frontier-friends-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+      <div class="pt-2 border-t border-slate-800 flex flex-wrap gap-2 justify-between items-center">
+        <button id="btn-frontier-solo" type="button" class="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white text-xs font-black transition">🤖 프론티어 브레인(AI)과 연습전</button>
+        <button id="btn-frontier-return" type="button" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold">기존 화면으로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Battle Frontier Exhibition Arena -->
+  <div id="modal-frontier-battle" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden items-center justify-center z-50 p-3">
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-rose-500/70 shadow-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-black">이벤트 매치 · 기록/피해 없음</span>
+          <h3 id="fb-title" class="text-base font-black text-white mt-0.5">⚔️ 배틀프론티어 대전</h3>
+        </div>
+        <button id="btn-fb-exit" type="button" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">← 기존 화면으로 돌아가기</button>
+      </div>
+      <div id="fb-banner" class="text-center text-sm font-black text-amber-300 min-h-[22px]">준비 중...</div>
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Left: Me -->
+        <div class="rounded-xl bg-slate-800/80 border border-sky-500/40 p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span id="fb-left-owner" class="font-black text-sky-300">나</span>
+            <span id="fb-left-count" class="text-slate-400 font-mono">6/6</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div id="fb-left-sprite" class="w-16 h-16 shrink-0 flex items-center justify-center"></div>
+            <div class="min-w-0 flex-1">
+              <div id="fb-left-name" class="text-sm font-black text-white truncate">-</div>
+              <div id="fb-left-meta" class="text-[10px] text-slate-300"></div>
+              <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden mt-1">
+                <div id="fb-left-hpbar" class="h-full bg-emerald-400 transition-all duration-200" style="width:100%"></div>
+              </div>
+              <div id="fb-left-hptxt" class="text-[10px] font-mono text-slate-300 mt-0.5">0 / 0</div>
+            </div>
+          </div>
+        </div>
+        <!-- Right: Opponent -->
+        <div class="rounded-xl bg-slate-800/80 border border-rose-500/40 p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span id="fb-right-owner" class="font-black text-rose-300">상대</span>
+            <span id="fb-right-count" class="text-slate-400 font-mono">6/6</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div id="fb-right-sprite" class="w-16 h-16 shrink-0 flex items-center justify-center"></div>
+            <div class="min-w-0 flex-1">
+              <div id="fb-right-name" class="text-sm font-black text-white truncate">-</div>
+              <div id="fb-right-meta" class="text-[10px] text-slate-300"></div>
+              <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden mt-1">
+                <div id="fb-right-hpbar" class="h-full bg-rose-400 transition-all duration-200" style="width:100%"></div>
+              </div>
+              <div id="fb-right-hptxt" class="text-[10px] font-mono text-slate-300 mt-0.5">0 / 0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="fb-log" class="h-36 overflow-y-auto rounded-xl bg-slate-950/80 border border-slate-800 p-2.5 text-[11px] font-mono space-y-1 text-slate-200"></div>
+      <div id="fb-result" class="hidden rounded-xl bg-gradient-to-r from-indigo-900/70 to-rose-900/70 border border-amber-400/60 p-3 text-center">
+        <div id="fb-result-text" class="text-base font-black text-amber-300"></div>
+        <button id="btn-fb-done" type="button" class="mt-2 px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">← 기존 화면으로 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===================== ⚔️ BATTLE FRONTIER (Friendly Exhibition PvP) =====================
+    let frontierRef = null;
+    let frontierRunning = false;
+    let frontierAbort = false;
+    let pendingIncomingInvite = null;
+    let lastHandledFrontierId = null;
+
+    function cloneMonForFrontier(m) {
+      const c = createMon(m.id, m.lv, Array.isArray(m.moves) ? [...m.moves] : undefined);
+      c.item = m.item || null;
+      if (m.bonusStats) {
+        c.bonusStats = { ...m.bonusStats };
+        c.stats = calcStats(c.id, c.lv, c.bonusStats);
+      }
+      c.maxHp = c.stats.hp * 2;
+      c.hp = c.maxHp;
+      c.status = null;
+      c.statusTurns = 0;
+      c.sashUsed = false;
+      resetPP(c);
+      return c;
+    }
+
+    function openFrontierModal() {
+      const modal = document.getElementById('modal-frontier');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderFrontierModal();
+    }
+
+    function closeFrontierModal() {
+      const modal = document.getElementById('modal-frontier');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeFrontierBattleModal() {
+      frontierAbort = true;
+      frontierRunning = false;
+      const modal = document.getElementById('modal-frontier-battle');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function attachFrontierListenerIfReady() {
+      if (!mp || !mp.connected || !mp.roomRef) return;
+      if (frontierRef && frontierRef._rc === mp.roomCode) return;
+      if (frontierRef) { try { frontierRef.off(); } catch(e){} }
+      frontierRef = mp.roomRef.child('frontier'); frontierRef._rc = mp.roomCode;
+      frontierRef.on('value', (snap) => {
+        const val = snap.val();
+        if (!val || !val.id) {
+          pendingIncomingInvite = null;
+          const banner = document.getElementById('frontier-invite-banner');
+          if (banner) banner.classList.add('hidden');
+          return;
+        }
+        // Incoming invite for me
+        if (val.status === 'invite' && val.toPid === mp.pid && val.id !== lastHandledFrontierId) {
+          pendingIncomingInvite = val;
+          openFrontierModal();
+          const banner = document.getElementById('frontier-invite-banner');
+          const txt = document.getElementById('frontier-invite-text');
+          if (txt) txt.textContent = `⚔️ ${val.fromNick || '친구'}님이 친선 배틀프론티어에 도전했습니다!`;
+          if (banner) banner.classList.remove('hidden');
+        }
+        // Invite accepted -> both enter exhibition battle!
+        if (val.status === 'active' && val.id !== lastHandledFrontierId && (val.fromPid === mp.pid || val.toPid === mp.pid)) {
+          lastHandledFrontierId = val.id;
+          pendingIncomingInvite = null;
+          const banner = document.getElementById('frontier-invite-banner');
+          if (banner) banner.classList.add('hidden');
+          closeFrontierModal();
+          const amFrom = val.fromPid === mp.pid;
+          const myRaw = amFrom ? val.fromParty : val.toParty;
+          const opRaw = amFrom ? val.toParty : val.fromParty;
+          const myTeam = (Array.isArray(myRaw) ? myRaw : []).map(hydrateMonFromMp).map(cloneMonForFrontier);
+          const opTeam = (Array.isArray(opRaw) ? opRaw : []).map(hydrateMonFromMp).map(cloneMonForFrontier);
+          const myName = (amFrom ? val.fromNick : val.toNick) || mp.nick || '나';
+          const opName = (amFrom ? val.toNick : val.fromNick) || '친구';
+          const seed = Number(val.seed || 12345);
+          if (myTeam.length > 0 && opTeam.length > 0) {
+            runFrontierExhibition(myName, myTeam, opName, opTeam, seed);
+          }
+        }
+      });
+    }
+
+    function renderFrontierModal() {
+      const statusEl = document.getElementById('frontier-status');
+      const listEl = document.getElementById('frontier-friends-list');
+      if (!statusEl || !listEl) return;
+      if (!run || !Array.isArray(run.party) || run.party.length === 0) {
+        statusEl.textContent = '먼저 게임을 시작해 포켓몬 파티를 구성해주세요!';
+        listEl.innerHTML = '';
+        return;
+      }
+      if (!mp || !mp.connected) {
+        statusEl.textContent = '현재 솔로 모드입니다. [🌐 온라인 멀티] 방에 접속하면 친구와 실시간 이벤트 매치를 할 수 있습니다!';
+        listEl.innerHTML = '';
+        return;
+      }
+      attachFrontierListenerIfReady();
+      const friends = Object.entries(mp.players || {}).filter(([pid]) => pid !== mp.pid);
+      if (friends.length === 0) {
+        statusEl.textContent = `방 코드 [${mp.roomCode}] 연결됨 · 아직 다른 친구가 없습니다. 친구가 입장하면 도전장을 보낼 수 있어요!`;
+        listEl.innerHTML = '';
+        return;
+      }
+      statusEl.textContent = `방 코드 [${mp.roomCode}] 연결됨 · 도전할 친구를 선택하세요 (내 파티 ${run.party.length}마리 복사본 사용)`;
+      listEl.innerHTML = friends.map(([pid, p]) => {
+        const nick = p.nick || '친구';
+        const fl = p.floor || 1;
+        return `
+          <div class="flex items-center justify-between rounded-xl bg-slate-800 border border-slate-700 px-3 py-2">
+            <div>
+              <div class="text-xs font-black text-white">${nick}</div>
+              <div class="text-[10px] text-slate-400">현재 ${fl}층 진행 중</div>
+            </div>
+            <button type="button" data-invite-pid="${pid}" data-invite-nick="${nick.replace(/"/g, '&quot;')}" class="btn-frontier-invite px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">⚔️ 도전장 보내기</button>
+          </div>`;
+      }).join('');
+      listEl.querySelectorAll('.btn-frontier-invite').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const toPid = btn.getAttribute('data-invite-pid');
+          const toNick = btn.getAttribute('data-invite-nick') || '친구';
+          if (!frontierRef) return;
+          const invId = 'fr_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+          frontierRef.set({
+            id: invId,
+            status: 'invite',
+            fromPid: mp.pid,
+            fromNick: mp.nick || '방장',
+            toPid,
+            toNick,
+            fromParty: run.party.map(serializeMonForMp),
+            seed: Math.floor(Math.random() * 1000000),
+            ts: Date.now(),
+          }).catch(() => {});
+          statusEl.textContent = `📨 ${toNick}님에게 도전장을 보냈습니다! 수락하면 자동으로 시작됩니다.`;
+        });
+      });
+    }
+
+    function fbLog(html) {
+      const log = document.getElementById('fb-log');
+      if (!log) return;
+      const row = document.createElement('div');
+      row.innerHTML = html;
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function updateFbCard(side, owner, team, idx) {
+      const alive = team.filter(m => m.hp > 0).length;
+      const mon = team[idx];
+      document.getElementById(`fb-${side}-owner`).textContent = owner;
+      document.getElementById(`fb-${side}-count`).textContent = `${alive}/${team.length}`;
+      if (!mon) return;
+      document.getElementById(`fb-${side}-sprite`).innerHTML = spriteHTML(mon);
+      document.getElementById(`fb-${side}-name`).textContent = `${mon.name} Lv.${mon.lv}`;
+      const itObj = mon.item ? getItemObj(mon.item) : null;
+      document.getElementById(`fb-${side}-meta`).textContent = `${mon.types.map(t => (TYPE_META[t] ? TYPE_META[t].ko : t)).join('/')}${itObj ? ' · ' + itObj.name : ''}${mon.status ? ' · ' + mon.status : ''}`;
+      const pct = Math.max(0, Math.min(100, Math.round((mon.hp / Math.max(1, mon.maxHp)) * 100)));
+      const bar = document.getElementById(`fb-${side}-hpbar`);
+      bar.style.width = pct + '%';
+      bar.className = 'h-full transition-all duration-200 ' + (pct > 50 ? 'bg-emerald-400' : pct > 20 ? 'bg-amber-400' : 'bg-rose-500');
+      document.getElementById(`fb-${side}-hptxt`).textContent = `${Math.max(0, Math.round(mon.hp))} / ${mon.maxHp}`;
+    }
+
+    // Deterministic PRNG so both friends see the EXACT same exhibition battle!
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    async function runFrontierExhibition(leftName, leftTeam, rightName, rightTeam, seed = Date.now()) {
+      frontierAbort = false;
+      frontierRunning = true;
+      const modal = document.getElementById('modal-frontier-battle');
+      const log = document.getElementById('fb-log');
+      const resBox = document.getElementById('fb-result');
+      const banner = document.getElementById('fb-banner');
+      document.getElementById('fb-title').textContent = `⚔️ ${leftName} vs ${rightName}`;
+      if (log) log.innerHTML = '';
+      if (resBox) resBox.classList.add('hidden');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+
+      const origRandom = Math.random;
+      const seededRand = mulberry32(seed);
+      const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+      let lIdx = 0, rIdx = 0, turn = 0;
+      updateFbCard('left', leftName, leftTeam, lIdx);
+      updateFbCard('right', rightName, rightTeam, rIdx);
+      if (banner) banner.textContent = `🔥 ${leftName} vs ${rightName} 이벤트 매치 시작!`;
+      fbLog(`<span class="text-amber-300 font-bold">⚔️ 양쪽 파티 복사본 HP 2배로 친선전을 시작합니다!</span>`);
+      await wait(650);
+
+      const pickNextAlive = (team, foe) => {
+        let best = -1, bestScore = -999;
+        team.forEach((m, i) => {
+          if (m.hp <= 0) return;
+          const sc = (foe ? Math.max(...m.moves.map(mk => {
+            const mv = MOVES[mk];
+            if (!mv || !mv.pwr) return 0;
+            return getEff(mv.type, foe.types);
+          })) : 1);
+          if (sc > bestScore) { bestScore = sc; best = i; }
+        });
+        return best;
+      };
+
+      const doStrike = (attOwner, att, defOwner, def) => {
+        if (att.hp <= 0 || def.hp <= 0) return;
+        const mk = chooseAIMove(att, def);
+        const mv = MOVES[mk] || MOVES.struggle;
+        const mult = mv.pwr > 0 ? getEff(mv.type, def.types) : 1;
+        if (mv.cat === 'status' || !mv.pwr) {
+          if (mv.heal) {
+            const heal = Math.round(att.maxHp * mv.heal);
+            att.hp = Math.min(att.maxHp, att.hp + heal);
+            fbLog(`<span class="text-emerald-300">[${attOwner}] ${att.name}의 ${mv.name}! HP +${heal}</span>`);
+          } else {
+            fbLog(`<span class="text-sky-300">[${attOwner}] ${att.name}의 ${mv.name}!</span>`);
+          }
+          return;
+        }
+        const hitRoll = seededRand() * 100;
+        if (hitRoll > (mv.acc || 100)) {
+          fbLog(`<span class="text-slate-400">[${attOwner}] ${att.name}의 ${mv.name}! 빗나갔다!</span>`);
+          return;
+        }
+        const atkStat = mv.cat === 'spa' ? att.stats.spa : att.stats.atk;
+        const defStat = mv.cat === 'spa' ? def.stats.spd : def.stats.def;
+        const stab = att.types.includes(mv.type) ? 1.5 : 1;
+        const rnd = 0.88 + seededRand() * 0.12;
+        const raw = (((2 * att.lv / 5 + 2) * mv.pwr * atkStat / Math.max(1, defStat)) / 50 + 2) * stab * mult * rnd;
+        let dmg = Math.max(1, Math.round(raw));
+        if (def.item === 'sash' && !def.sashUsed && def.hp === def.maxHp && dmg >= def.hp) {
+          dmg = def.hp - 1;
+          def.sashUsed = true;
+          fbLog(`<span class="text-amber-300">✨ ${def.name}는 기합의띠로 버텼다!</span>`);
+        }
+        def.hp = Math.max(0, def.hp - dmg);
+        const effTxt = mult >= 2 ? ' <span class="text-amber-300">효과 굉장!</span>' : mult === 0 ? ' <span class="text-slate-400">효과 없음</span>' : mult < 1 ? ' <span class="text-slate-400">효과 미미</span>' : '';
+        fbLog(`[${attOwner}] <b>${att.name}</b>의 <b>${mv.name}</b>! → ${def.name} <span class="text-rose-300">-${dmg}</span>${effTxt}`);
+      };
+
+      while (!frontierAbort && turn < 180) {
+        if (leftTeam[lIdx].hp <= 0) {
+          const nxt = pickNextAlive(leftTeam, rightTeam[rIdx]);
+          if (nxt === -1) break;
+          lIdx = nxt;
+          fbLog(`<span class="text-sky-300">🔄 [${leftName}] ${leftTeam[lIdx].name} 출격!</span>`);
+        }
+        if (rightTeam[rIdx].hp <= 0) {
+          const nxt = pickNextAlive(rightTeam, leftTeam[lIdx]);
+          if (nxt === -1) break;
+          rIdx = nxt;
+          fbLog(`<span class="text-rose-300">🔄 [${rightName}] ${rightTeam[rIdx].name} 출격!</span>`);
+        }
+        turn++;
+        const L = leftTeam[lIdx];
+        const R = rightTeam[rIdx];
+        const lFirst = L.stats.spe >= R.stats.spe;
+        if (lFirst) {
+          doStrike(leftName, L, rightName, R);
+          if (R.hp > 0) doStrike(rightName, R, leftName, L);
+        } else {
+          doStrike(rightName, R, leftName, L);
+          if (L.hp > 0) doStrike(leftName, L, rightName, R);
+        }
+        updateFbCard('left', leftName, leftTeam, lIdx);
+        updateFbCard('right', rightName, rightTeam, rIdx);
+        if (L.hp <= 0) fbLog(`<span class="text-rose-400 font-bold">💥 ${L.name} 쓰러졌다!</span>`);
+        if (R.hp <= 0) fbLog(`<span class="text-emerald-400 font-bold">💥 ${R.name} 쓰러졌다!</span>`);
+        await wait(420);
+      }
+      Math.random = origRandom;
+      if (frontierAbort) return;
+
+      const lAlive = leftTeam.filter(m => m.hp > 0).length;
+      const rAlive = rightTeam.filter(m => m.hp > 0).length;
+      const winner = lAlive > rAlive ? leftName : rAlive > lAlive ? rightName : '무승부';
+      const msg = winner === '무승부' ? '🤝 무승부! 박빙의 승부였습니다!' : `🏆 ${winner} 승리! (잔여 ${lAlive} : ${rAlive})`;
+      if (banner) banner.textContent = msg;
+      const resTxt = document.getElementById('fb-result-text');
+      if (resTxt) resTxt.textContent = msg;
+      if (resBox) resBox.classList.remove('hidden');
+      frontierRunning = false;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btn-frontier-open')?.addEventListener('click', openFrontierModal);
+      document.getElementById('btn-frontier-close')?.addEventListener('click', closeFrontierModal);
+      document.getElementById('btn-frontier-return')?.addEventListener('click', closeFrontierModal);
+      document.getElementById('btn-fb-exit')?.addEventListener('click', closeFrontierBattleModal);
+      document.getElementById('btn-fb-done')?.addEventListener('click', closeFrontierBattleModal);
+      document.getElementById('btn-frontier-decline')?.addEventListener('click', () => {
+        if (frontierRef) frontierRef.remove().catch(() => {});
+        pendingIncomingInvite = null;
+        document.getElementById('frontier-invite-banner')?.classList.add('hidden');
+      });
+      document.getElementById('btn-frontier-accept')?.addEventListener('click', () => {
+        if (!pendingIncomingInvite || !frontierRef || !run || !run.party) return;
+        frontierRef.update({
+          status: 'active',
+          toParty: run.party.map(serializeMonForMp),
+          acceptedAt: Date.now(),
+        }).catch(() => {});
+      });
+      document.getElementById('btn-frontier-solo')?.addEventListener('click', () => {
+        if (!run || !Array.isArray(run.party) || run.party.length === 0) return;
+        closeFrontierModal();
+        const myTeam = run.party.map(cloneMonForFrontier);
+        const lv = Math.max(5, run.lv || (run.floor + 2));
+        const opTeam = generateEnemyParty(run.floor || 1, Math.min(6, myTeam.length)).map(cloneMonForFrontier);
+        runFrontierExhibition((mp && mp.nick) || '나', myTeam, '프론티어 브레인(AI)', opTeam, Date.now());
+      });
+      // Keep listening for invites whenever connected to a room
+      setInterval(() => {
+        if (mp && mp.connected && mp.roomRef && !frontierRef) {
+          attachFrontierListenerIfReady();
+        }
+      }, 2000);
+    });
+  </script>
+
+
+  <!-- Modal: Legendary Raid Alert -->
+  <div id="modal-raid-alert" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-gradient-to-b from-amber-950 to-slate-900 border-2 border-amber-400 shadow-2xl p-6 text-center space-y-4">
+      <div class="text-xs font-black tracking-widest text-amber-300">⚡ 긴급 난입 이벤트 ⚡</div>
+      <h3 class="text-2xl font-black text-white">전설의 포켓몬이 떴습니다!</h3>
+      <div id="raid-alert-sprite" class="w-28 h-28 mx-auto flex items-center justify-center"></div>
+      <div id="raid-alert-name" class="text-xl font-black text-amber-300">-</div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        각자 <b class="text-sky-300">2마리씩(2:1 또는 3:1 협동 레이드)</b> 참전합니다!<br>
+        보스 HP <b class="text-rose-300">2인 4배 · 3인 5.5배</b> · 승리 시 개인별 <b class="text-emerald-300">20% 확률</b> 포획 (실패 시 BP +40)<br>
+        승패와 무관하게 종료 후 원래 라운드로 복귀합니다.
+      </p>
+      <button id="btn-raid-confirm" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-slate-950 font-black text-sm shadow-lg transition">확인 · 레이드 시작!</button>
+    </div>
+  </div>
+
+  <!-- Modal: Legendary 2:1 Raid Battle -->
+  <div id="modal-raid-battle" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden items-center justify-center z-50 p-3">
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border-2 border-amber-400/80 shadow-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-black">2:1 전설 레이드 · 보스 HP 4배</span>
+          <h3 id="rb-title" class="text-base font-black text-white mt-0.5">전설의 포켓몬 레이드</h3>
+        </div>
+        <button id="btn-rb-skip" type="button" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">복귀</button>
+      </div>
+      <div id="rb-banner" class="text-center text-sm font-black text-amber-300 min-h-[22px]">준비 중...</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Raid Team (2 active slots: player + ally) -->
+        <div class="space-y-2">
+          <div class="rounded-xl bg-slate-800/80 border border-sky-500/50 p-2.5">
+            <div class="flex justify-between text-[10px]"><span id="rb-p1-owner" class="font-black text-sky-300">나</span><span id="rb-p1-cnt" class="text-slate-400 font-mono">2/2</span></div>
+            <div class="flex items-center gap-2 mt-1">
+              <div id="rb-p1-sprite" class="w-12 h-12 shrink-0 flex items-center justify-center"></div>
+              <div class="min-w-0 flex-1">
+                <div id="rb-p1-name" class="text-xs font-black text-white truncate">-</div>
+                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mt-1"><div id="rb-p1-hp" class="h-full bg-emerald-400 transition-all" style="width:100%"></div></div>
+                <div id="rb-p1-hptxt" class="text-[10px] font-mono text-slate-300">0/0</div>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-800/80 border border-emerald-500/50 p-2.5">
+            <div class="flex justify-between text-[10px]"><span id="rb-p2-owner" class="font-black text-emerald-300">동료</span><span id="rb-p2-cnt" class="text-slate-400 font-mono">2/2</span></div>
+            <div class="flex items-center gap-2 mt-1">
+              <div id="rb-p2-sprite" class="w-12 h-12 shrink-0 flex items-center justify-center"></div>
+              <div class="min-w-0 flex-1">
+                <div id="rb-p2-name" class="text-xs font-black text-white truncate">-</div>
+                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mt-1"><div id="rb-p2-hp" class="h-full bg-emerald-400 transition-all" style="width:100%"></div></div>
+                <div id="rb-p2-hptxt" class="text-[10px] font-mono text-slate-300">0/0</div>
+              </div>
+            </div>
+          </div>
+          <div id="rb-p3-wrap" class="hidden rounded-xl bg-slate-800/80 border border-violet-500/50 p-2.5">
+            <div class="flex justify-between text-[10px]"><span id="rb-p3-owner" class="font-black text-violet-300">동료2</span><span id="rb-p3-cnt" class="text-slate-400 font-mono">2/2</span></div>
+            <div class="flex items-center gap-2 mt-1">
+              <div id="rb-p3-sprite" class="w-12 h-12 shrink-0 flex items-center justify-center"></div>
+              <div class="min-w-0 flex-1">
+                <div id="rb-p3-name" class="text-xs font-black text-white truncate">-</div>
+                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mt-1"><div id="rb-p3-hp" class="h-full bg-emerald-400 transition-all" style="width:100%"></div></div>
+                <div id="rb-p3-hptxt" class="text-[10px] font-mono text-slate-300">0/0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Boss -->
+        <div class="rounded-xl bg-gradient-to-b from-amber-950/70 to-slate-800 border-2 border-amber-400/70 p-3 flex flex-col justify-center">
+          <div class="text-[10px] font-black text-amber-300 text-center">👑 레이드 보스 (전설)</div>
+          <div id="rb-boss-sprite" class="w-24 h-24 mx-auto my-1 flex items-center justify-center"></div>
+          <div id="rb-boss-name" class="text-base font-black text-white text-center">-</div>
+          <div id="rb-boss-meta" class="text-[10px] text-amber-200 text-center"></div>
+          <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden mt-2"><div id="rb-boss-hp" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all" style="width:100%"></div></div>
+          <div id="rb-boss-hptxt" class="text-xs font-mono text-amber-200 text-center mt-0.5">0 / 0</div>
+        </div>
+      </div>
+      <div id="rb-log" class="h-32 overflow-y-auto rounded-xl bg-slate-950/80 border border-slate-800 p-2 text-[11px] font-mono space-y-1 text-slate-200"></div>
+      <div id="rb-result" class="hidden rounded-xl bg-slate-800/95 border border-amber-400 p-3 text-center space-y-2">
+        <div id="rb-result-text" class="text-sm font-black text-amber-300"></div>
+        <div id="rb-swap-box" class="hidden space-y-1.5">
+          <div class="text-[11px] text-slate-300">파티가 가득 찼습니다! 교체할 포켓몬을 선택하세요:</div>
+          <div id="rb-swap-grid" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+        <button id="btn-rb-done" type="button" class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">기존 라운드로 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 65F Red & Green Final 2:2 Double Battle (12 vs 12) -->
+  <div id="modal-final-65" class="fixed inset-0 bg-black/90 backdrop-blur-sm hidden items-center justify-center z-50 p-3">
+    <div class="w-full max-w-3xl rounded-2xl bg-slate-900 border-2 border-rose-500 shadow-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-black">최종 65층 · 2:2 더블 총력전 (12 vs 12)</span>
+          <h3 class="text-base font-black text-white mt-0.5">🔴 레드 &amp; 🟢 그린 최종 결전</h3>
+        </div>
+        <button id="btn-f65-pause" type="button" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">포기 (57F로)</button>
+      </div>
+      <div id="f65-banner" class="text-center text-sm font-black text-amber-300 min-h-[22px]">준비 중...</div>
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Our Side (2 active slots) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-[11px] font-black text-sky-300"><span>우리 팀 (2:2)</span><span id="f65-left-alive" class="font-mono">12/12</span></div>
+          <div class="rounded-xl bg-slate-800/85 border border-sky-500/50 p-2.5">
+            <div class="flex justify-between text-[10px]"><span id="f65-a1-owner" class="font-black text-sky-300">나</span><span id="f65-a1-item" class="text-amber-300"></span></div>
+            <div class="flex items-center gap-2 mt-1">
+              <div id="f65-a1-sprite" class="w-14 h-14 shrink-0 flex items-center justify-center"></div>
+              <div class="min-w-0 flex-1">
+                <div id="f65-a1-name" class="text-xs font-black text-white truncate">-</div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden mt-1"><div id="f65-a1-hp" class="h-full bg-emerald-400 transition-all" style="width:100%"></div></div>
+                <div id="f65-a1-hptxt" class="text-[10px] font-mono text-slate-300">0/0</div>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-800/85 border border-emerald-500/50 p-2.5">
+            <div class="flex justify-between text-[10px]"><span id="f65-a2-owner" class="font-black text-emerald-300">동료</span><span id="f65-a2-item" class="text-amber-300"></span></div>
+            <div class="flex items-center gap-2 mt-1">
+              <div id="f65-a2-sprite" class="w-14 h-14 shrink-0 flex items-center justify-center"></div>
+              <div class="min-w-0 flex-1">
+                <div id="f65-a2-name" class="text-xs font-black text-white truncate">-</div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden mt-1"><div id="f65-a2-hp" class="h-full bg-emerald-400 transition-all" style="width:100%"></div></div>
+                <div id="f65-a2-hptxt" class="text-[10px] font-mono text-slate-300">0/0</div>
+              </div>
+            </div>
+          </div>
+          <div id="f65-a3-wrap" class="hidden rounded-xl bg-slate-800/85 border border-violet-500/50 p-2.5">
+            <div class="flex justify-between text-[10px]"><span id="f65-a3-owner" class="font-black text-violet-300">동료2</span><span id="f65-a3-item" class="text-amber-300"></span></div>
+            <div class="flex items-center gap-2 mt-1">
+              <div id="f65-a3-sprite" class="w-14 h-14 shrink-0 flex items-center justify-center"></div>
+              <div class="min-w-0 flex-1">
+                <div id="f65-a3-name" class="text-xs font-black text-white truncate">-</div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden mt-1"><div id="f65-a3-hp" class="h-full bg-emerald-400 transition-all" style="width:100%"></div></div>
+                <div id="f65-a3-hptxt" class="text-[10px] font-mono text-slate-300">0/0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Boss Side: Red & Green (2 active slots) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-[11px] font-black text-rose-300"><span>레드 &amp; 그린 (도구 중복 없음)</span><span id="f65-right-alive" class="font-mono">12/12</span></div>
+          <div class="rounded-xl bg-slate-800/85 border border-rose-500/60 p-2.5">
+            <div class="flex justify-between text-[10px]"><span class="font-black text-rose-400">🔴 레드</span><span id="f65-b1-item" class="text-amber-300"></span></div>
+            <div class="flex items-center gap-2 mt-1">
+              <div id="f65-b1-sprite" class="w-14 h-14 shrink-0 flex items-center justify-center"></div>
+              <div class="min-w-0 flex-1">
+                <div id="f65-b1-name" class="text-xs font-black text-white truncate">-</div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden mt-1"><div id="f65-b1-hp" class="h-full bg-rose-400 transition-all" style="width:100%"></div></div>
+                <div id="f65-b1-hptxt" class="text-[10px] font-mono text-slate-300">0/0</div>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-800/85 border border-emerald-400/60 p-2.5">
+            <div class="flex justify-between text-[10px]"><span class="font-black text-emerald-400">🟢 그린</span><span id="f65-b2-item" class="text-amber-300"></span></div>
+            <div class="flex items-center gap-2 mt-1">
+              <div id="f65-b2-sprite" class="w-14 h-14 shrink-0 flex items-center justify-center"></div>
+              <div class="min-w-0 flex-1">
+                <div id="f65-b2-name" class="text-xs font-black text-white truncate">-</div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden mt-1"><div id="f65-b2-hp" class="h-full bg-rose-400 transition-all" style="width:100%"></div></div>
+                <div id="f65-b2-hptxt" class="text-[10px] font-mono text-slate-300">0/0</div>
+              </div>
+            </div>
+          </div>
+          <div id="f65-b3-wrap" class="hidden rounded-xl bg-slate-800/85 border border-sky-400/60 p-2.5">
+            <div class="flex justify-between text-[10px]"><span class="font-black text-sky-400">🔵 블루</span><span id="f65-b3-item" class="text-amber-300"></span></div>
+            <div class="flex items-center gap-2 mt-1">
+              <div id="f65-b3-sprite" class="w-14 h-14 shrink-0 flex items-center justify-center"></div>
+              <div class="min-w-0 flex-1">
+                <div id="f65-b3-name" class="text-xs font-black text-white truncate">-</div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden mt-1"><div id="f65-b3-hp" class="h-full bg-rose-400 transition-all" style="width:100%"></div></div>
+                <div id="f65-b3-hptxt" class="text-[10px] font-mono text-slate-300">0/0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="text-[10px] text-amber-200/80 text-center">※ 범위기술(지진·파도타기·열풍·눈보라·스톤샤워·방전·하이퍼보이스 등)은 <b>아군 파트너까지 포함</b>해 전체를 타격합니다!</div>
+      <div id="f65-log" class="h-36 overflow-y-auto rounded-xl bg-slate-950/80 border border-slate-800 p-2.5 text-[11px] font-mono space-y-1 text-slate-200"></div>
+      <div id="f65-result" class="hidden rounded-xl bg-gradient-to-r from-amber-900/70 to-rose-900/70 border-2 border-amber-400 p-3 text-center space-y-2">
+        <div id="f65-result-text" class="text-base font-black text-amber-300"></div>
+        <button id="btn-f65-done" type="button" class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===================== ⚡ LEGENDARY 2:1 RAID (HP 4x, 5% trigger, 20% catch) =====================
+    const LEGENDARY_RAID_POOL = [
+      { id: 144, name: '프리져',   types: ['ice','flying'],      base: [90,85,100,95,125,85],   moves: ['iceBeam','blizzard','airSlash','recover'] },
+      { id: 145, name: '썬더',     types: ['electric','flying'], base: [90,90,85,125,90,100],   moves: ['thunderbolt','heatWave','airSlash','roost'] },
+      { id: 146, name: '파이어',   types: ['fire','flying'],     base: [90,100,90,125,85,90],   moves: ['flamethrower','airSlash','heatWave','roost'] },
+      { id: 150, name: '뮤츠',     types: ['psychic'],           base: [106,110,90,154,90,130], moves: ['psychic','auraSphere','iceBeam','recover'] },
+      { id: 243, name: '라이코',   types: ['electric'],          base: [90,85,75,115,100,115],  moves: ['thunderbolt','shadowBall','extrasensory','calmMind'] },
+      { id: 244, name: '앤테이',   types: ['fire'],              base: [115,115,85,90,75,100],  moves: ['flareBlitz','stoneEdge','extremeSpeed','ironHead'] },
+      { id: 245, name: '스이쿤',   types: ['water'],             base: [100,75,115,90,115,85],  moves: ['surf','iceBeam','extrasensory','calmMind'] },
+      { id: 249, name: '루기아',   types: ['psychic','flying'],  base: [106,90,130,90,154,110], moves: ['psychic','airSlash','iceBeam','recover'] },
+      { id: 250, name: '칠색조',   types: ['fire','flying'],     base: [106,130,90,110,154,90], moves: ['flareBlitz','braveBird','earthquake','recover'] },
+      { id: 377, name: '레지락',   types: ['rock'],              base: [80,100,200,50,100,50],  moves: ['stoneEdge','earthquake','hammerArm','ironDefense'] },
+      { id: 378, name: '레지아이스', types: ['ice'],             base: [80,50,100,100,200,50],  moves: ['iceBeam','thunderbolt','focusBlast','amnesia'] },
+      { id: 379, name: '레지스틸', types: ['steel'],             base: [80,75,150,75,150,50],   moves: ['ironHead','earthquake','icePunch','ironDefense'] },
+      { id: 380, name: '라티아스', types: ['dragon','psychic'],  base: [80,80,90,110,130,110],  moves: ['dragonPulse','psychic','iceBeam','recover'] },
+      { id: 381, name: '라티오스', types: ['dragon','psychic'],  base: [80,90,80,130,110,110],  moves: ['dracoMeteor','psychic','thunderbolt','recover'] },
+      { id: 382, name: '가이오가', types: ['water'],             base: [100,100,90,150,140,90], moves: ['surf','iceBeam','thunder','calmMind'] },
+      { id: 383, name: '그란돈',   types: ['ground'],            base: [100,150,140,100,90,90], moves: ['earthquake','stoneEdge','firePunch','swordsDance'] },
+      { id: 384, name: '레쿠쟈',   types: ['dragon','flying'],   base: [105,150,90,150,90,95],  moves: ['outrage','extremeSpeed','earthquake','dragonDance'] },
+      { id: 483, name: '디아루가', types: ['steel','dragon'],    base: [100,120,120,150,100,90],moves: ['flashCannon','dragonPulse','earthPower','thunderbolt'] },
+      { id: 484, name: '펄기아',   types: ['water','dragon'],    base: [90,120,100,150,120,100],moves: ['surf','dragonPulse','iceBeam','flamethrower'] },
+      { id: 485, name: '히드런',   types: ['fire','steel'],      base: [91,90,106,130,106,77],  moves: ['flamethrower','flashCannon','earthPower','darkPulse'] },
+      { id: 487, name: '기라티나', types: ['ghost','dragon'],    base: [150,100,120,100,120,90],moves: ['shadowBall','dragonPulse','auraSphere','earthPower'] },
+      { id: 488, name: '크레세리아', types: ['psychic'],         base: [120,70,120,75,130,85],  moves: ['psychic','iceBeam','energyBall','recover'] },
+    ];
+
+    // Spread moves that hit ALL other Pokémon on the field (including your own partner!) in 2:2 Double Battles
+    const DOUBLE_SPREAD_MOVES = new Set([
+      'earthquake','surf','discharge','lavaPlume','bulldoze','blizzard','heatWave','rockSlide','hyperVoice'
+    ]);
+
+    let lastRaidFloor = -10;
+    let activeRaidBossDef = null;
+    let activeRaidPayload = null;
+    let activeRaidAfterCb = null;
+    let raidAbort = false;
+    let raidRef = null;
+    let lastHandledRaidId = null;
+
+    function createLegendaryMon(def, lv) {
+      const validMoves = (def.moves || []).filter(k => MOVES[k]);
+      const base = def.base;
+      const calc = (b, isHp) => isHp
+        ? Math.floor(((2 * b + 31) * lv) / 100) + lv + 10
+        : Math.floor((((2 * b + 31) * lv) / 100) + 5);
+      const stats = {
+        hp: calc(base[0], true),
+        atk: Math.round(calc(base[1], false) * 1.12),
+        def: Math.round(calc(base[2], false) * 1.12),
+        spa: Math.round(calc(base[3], false) * 1.12),
+        spd: Math.round(calc(base[4], false) * 1.12),
+        spe: calc(base[5], false),
+      };
+      const mon = {
+        id: def.id, name: def.name, types: [...def.types], lv,
+        base: [...base], stats, maxHp: stats.hp, hp: stats.hp,
+        moves: validMoves.length ? validMoves : ['tackle'],
+        item: null, status: null, statusTurns: 0, sashUsed: false, isLegendary: true,
+        bonusStats: { hp:0, atk:0, def:0, spa:0, spd:0, spe:0 },
+      };
+      if (typeof resetPP === 'function') resetPP(mon);
+      return mon;
+    }
+
+    function showRaidAlertFromPayload(payload, afterCb = null) {
+      const bossDef = LEGENDARY_RAID_POOL.find(x => x.id === payload.bossId) || LEGENDARY_RAID_POOL[0];
+      activeRaidBossDef = bossDef;
+      activeRaidPayload = payload;
+      activeRaidAfterCb = afterCb;
+      const modal = document.getElementById('modal-raid-alert');
+      if (!modal) return;
+      document.getElementById('raid-alert-sprite').innerHTML = spriteHTML({ id: bossDef.id, name: bossDef.name });
+      const whoTxt = payload.triggerNick ? ` (${payload.triggerNick} 발견!)` : '';
+      const cntTxt = Array.isArray(payload.raiders) ? ` · ${payload.raiders.length}:1` : '';
+      document.getElementById('raid-alert-name').textContent = `${bossDef.name} (Lv.${payload.bossLv})${cntTxt}${whoTxt}`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function attachRaidListenerIfReady() {
+      if (!mp || !mp.connected || !mp.roomRef) return;
+      if (raidRef && raidRef._rc === mp.roomCode) return;
+      if (raidRef) { try { raidRef.off(); } catch (e) {} }
+      raidRef = mp.roomRef.child('raid');
+      raidRef._rc = mp.roomCode;
+      raidRef.on('value', (snap) => {
+        const val = snap.val();
+        if (!val || !val.id || val.id === lastHandledRaidId) return;
+        // Ignore stale raids older than 90 seconds
+        if (val.ts && (Date.now() - val.ts) > 90000) return;
+        // Skip if we already opened this exact raid locally
+        if (val.triggerPid === mp.pid && activeRaidPayload && activeRaidPayload.id === val.id) {
+          lastHandledRaidId = val.id;
+          return;
+        }
+        lastHandledRaidId = val.id;
+        lastRaidFloor = Math.max(lastRaidFloor, Number((run && run.floor) || 1));
+        showRaidAlertFromPayload(val, null);
+      });
+    }
+    setInterval(() => {
+      if (mp && mp.connected && mp.roomRef && (!raidRef || raidRef._rc !== mp.roomCode)) {
+        attachRaidListenerIfReady();
+      }
+    }, 1500);
+
+    function maybeTriggerLegendaryRaid(nextFloor, afterCb) {
+      if (!run || !run.party || run.party.length === 0) return false;
+      if (nextFloor < 3 || nextFloor >= 64 || nextFloor % 8 === 0) return false;
+      if (nextFloor - lastRaidFloor < 5) return false;
+      if (Math.random() > 0.05) return false; // 5% chance!
+      lastRaidFloor = nextFloor;
+
+      const bossDef = LEGENDARY_RAID_POOL[Math.floor(Math.random() * LEGENDARY_RAID_POOL.length)];
+      const bossLv = Math.max(5, nextFloor + 2) + 5;
+      const seed = Math.floor(Math.random() * 1000000);
+      const raidId = 'rd_' + Date.now() + '_' + seed;
+
+      if (mp && mp.connected && mp.roomRef) {
+        // Freeze party snapshots & broadcast raid to ALL friends in the room!
+        syncMyPartyToMpSnapshot();
+        (async () => {
+          const friends = await fetchOnlineFriendSnapshots();
+          const raiders = [
+            { pid: mp.pid, owner: mp.nick || '플레이어', party: run.party.slice(0, 2).map(serializeMonForMp) },
+            ...friends.slice(0, 2).map(fr => ({ pid: fr.pid, owner: fr.nick, party: fr.party.slice(0, 2).map(serializeMonForMp) })),
+          ];
+          const payload = {
+            id: raidId,
+            bossId: bossDef.id,
+            bossLv,
+            floor: nextFloor,
+            seed,
+            triggerPid: mp.pid,
+            triggerNick: mp.nick || '플레이어',
+            raiders,
+            ts: Date.now(),
+          };
+          lastHandledRaidId = raidId;
+          showRaidAlertFromPayload(payload, afterCb);
+          mp.roomRef.child('raid').set(payload).catch(() => {});
+        })();
+        return true;
+      }
+
+      // Solo fallback
+      const payload = {
+        id: raidId,
+        bossId: bossDef.id,
+        bossLv,
+        floor: nextFloor,
+        seed,
+        triggerPid: 'SOLO',
+        triggerNick: '',
+        raiders: null,
+        ts: Date.now(),
+      };
+      showRaidAlertFromPayload(payload, afterCb);
+      return true;
+    }
+
+    function rbLog(html) {
+      const el = document.getElementById('rb-log');
+      if (!el) return;
+      const d = document.createElement('div'); d.innerHTML = html;
+      el.appendChild(d); el.scrollTop = el.scrollHeight;
+    }
+
+    function setBar(barId, txtId, cur, max, colorHigh = 'bg-emerald-400') {
+      const pct = Math.max(0, Math.min(100, Math.round((cur / Math.max(1, max)) * 100)));
+      const b = document.getElementById(barId);
+      if (b) {
+        b.style.width = pct + '%';
+        b.className = 'h-full transition-all ' + (pct > 50 ? colorHigh : pct > 20 ? 'bg-amber-400' : 'bg-rose-500');
+      }
+      const t = document.getElementById(txtId);
+      if (t) t.textContent = `${Math.max(0, Math.round(cur))} / ${max}`;
+    }
+
+    function finishRaidAndReturn() {
+      raidAbort = true;
+      document.getElementById('modal-raid-battle').classList.add('hidden');
+      document.getElementById('modal-raid-battle').classList.remove('flex');
+      const cb = activeRaidAfterCb;
+      activeRaidAfterCb = null;
+      activeRaidPayload = null;
+      if (cb) cb();
+    }
+
+    async function startLegendaryRaidBattle() {
+      raidAbort = false;
+      const bossDef = activeRaidBossDef;
+      const payload = activeRaidPayload;
+      if (!bossDef) { finishRaidAndReturn(); return; }
+      const modal = document.getElementById('modal-raid-battle');
+      const resBox = document.getElementById('rb-result');
+      const swapBox = document.getElementById('rb-swap-box');
+      document.getElementById('rb-log').innerHTML = '';
+      resBox.classList.add('hidden'); swapBox.classList.add('hidden');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+
+      const bossLv = (payload && payload.bossLv) ? payload.bossLv : Math.max(5, (run.floor || 1) + 2) + 5;
+      const boss = createLegendaryMon(bossDef, bossLv);
+      const seededRand = (typeof mulberry32 === 'function')
+        ? mulberry32(Number((payload && payload.seed) || Date.now()))
+        : Math.random;
+
+      const cloneForRaid = (m) => {
+        const c = createMon(m.id, m.lv, [...m.moves]);
+        c.item = m.item || null;
+        if (m.bonusStats) { c.bonusStats = { ...m.bonusStats }; c.stats = calcStats(c.id, c.lv, c.bonusStats); }
+        c.maxHp = c.stats.hp * 2; c.hp = c.maxHp;
+        c.status = null; c.sashUsed = false; resetPP(c);
+        return c;
+      };
+
+      let raiders = [];
+      if (payload && Array.isArray(payload.raiders) && payload.raiders.length > 0) {
+        raiders = payload.raiders.map(r => ({
+          owner: r.owner || '플레이어',
+          team: (Array.isArray(r.party) ? r.party : []).map(hydrateMonFromMp).map(cloneForRaid),
+          idx: 0,
+        })).filter(r => r.team.length > 0);
+      } else {
+        raiders = [
+          { owner: (mp && mp.nick) || '나', team: run.party.slice(0, 2).map(cloneForRaid), idx: 0 },
+          { owner: '동료(AI)', team: generateEnemyParty(run.floor || 1, 2).map(cloneForRaid), idx: 0 },
+        ];
+      }
+
+      const isThreeRaiders = raiders.length >= 3;
+      const bossHpMult = isThreeRaiders ? 5.5 : 4.0;
+      boss.maxHp = Math.round(boss.stats.hp * bossHpMult);
+      boss.hp = boss.maxHp;
+
+      document.getElementById('rb-p3-wrap')?.classList.toggle('hidden', !isThreeRaiders);
+      document.getElementById('rb-title').textContent = `⚡ ${boss.name} ${raiders.length}:1 협동 레이드 (보스 HP ${bossHpMult}x)`;
+      document.getElementById('rb-boss-sprite').innerHTML = spriteHTML(boss);
+      document.getElementById('rb-boss-name').textContent = `${boss.name} Lv.${boss.lv}`;
+      document.getElementById('rb-boss-meta').textContent = boss.types.map(t => TYPE_META[t] ? TYPE_META[t].ko : t).join('/');
+
+      const wait = (ms) => new Promise(r => setTimeout(r, ms));
+      const renderRaid = () => {
+        raiders.forEach((rd, i) => {
+          const slot = i + 1;
+          const oEl = document.getElementById(`rb-p${slot}-owner`);
+          const cEl = document.getElementById(`rb-p${slot}-cnt`);
+          if (oEl) oEl.textContent = rd.owner;
+          if (cEl) cEl.textContent = `${rd.team.filter(x => x.hp > 0).length}/${rd.team.length}`;
+          const m = rd.idx !== -1 ? rd.team[rd.idx] : null;
+          if (m) {
+            document.getElementById(`rb-p${slot}-sprite`).innerHTML = spriteHTML(m);
+            document.getElementById(`rb-p${slot}-name`).textContent = `${m.name} Lv.${m.lv}`;
+            setBar(`rb-p${slot}-hp`, `rb-p${slot}-hptxt`, m.hp, m.maxHp);
+          }
+        });
+        setBar('rb-boss-hp', 'rb-boss-hptxt', boss.hp, boss.maxHp, 'bg-rose-400');
+      };
+
+      const strike = (attName, att, def) => {
+        if (att.hp <= 0 || def.hp <= 0) return;
+        const mk = chooseAIMove(att, def);
+        const mv = MOVES[mk] || MOVES.tackle;
+        if (!mv.pwr || mv.cat === 'status') {
+          if (mv.heal) {
+            const h = Math.round(att.maxHp * mv.heal);
+            att.hp = Math.min(att.maxHp, att.hp + h);
+            rbLog(`<span class="text-emerald-300">[${attName}] ${att.name}의 ${mv.name}! HP +${h}</span>`);
+          } else {
+            rbLog(`<span class="text-sky-300">[${attName}] ${att.name}의 ${mv.name}!</span>`);
+          }
+          return;
+        }
+        const eff = getEff(mv.type, def.types);
+        const atk = mv.cat === 'spa' ? att.stats.spa : att.stats.atk;
+        const df = mv.cat === 'spa' ? def.stats.spd : def.stats.def;
+        const stab = att.types.includes(mv.type) ? 1.5 : 1;
+        const raw = (((2 * att.lv / 5 + 2) * mv.pwr * atk / Math.max(1, df)) / 50 + 2) * stab * eff * (0.88 + seededRand() * 0.12);
+        const dmg = Math.max(1, Math.round(raw));
+        def.hp = Math.max(0, def.hp - dmg);
+        const eTxt = eff >= 2 ? ' <span class="text-amber-300">효과 굉장!</span>' : eff === 0 ? ' 무효' : '';
+        rbLog(`[${attName}] <b>${att.name}</b>의 ${mv.name} → ${def.name} <span class="text-rose-300">-${dmg}</span>${eTxt}`);
+      };
+
+      renderRaid();
+      document.getElementById('rb-banner').textContent = `⚡ 야생의 ${boss.name}이(가) 앞을 가로막았다! (${raiders.length}:1 동시 레이드)`;
+      await wait(600);
+
+      let turn = 0;
+      while (!raidAbort && boss.hp > 0 && turn < 140) {
+        raiders.forEach(rd => {
+          if (rd.idx !== -1 && rd.team[rd.idx]?.hp <= 0) rd.idx = rd.team.findIndex(x => x.hp > 0);
+        });
+        const activeRaiders = raiders.filter(rd => rd.idx !== -1 && rd.team[rd.idx]?.hp > 0);
+        if (!activeRaiders.length) break;
+        turn++;
+        const acts = activeRaiders.map(rd => ({ o: rd.owner, m: rd.team[rd.idx], isBoss: false }));
+        acts.push({ o: '전설', m: boss, isBoss: true });
+        acts.sort((a, b) => b.m.stats.spe - a.m.stats.spe);
+        for (const a of acts) {
+          if (raidAbort || boss.hp <= 0 || a.m.hp <= 0) continue;
+          if (a.isBoss) {
+            const targets = activeRaiders.map(rd => rd.team[rd.idx]).filter(m => m && m.hp > 0);
+            if (!targets.length) break;
+            const tgt = targets[Math.floor(seededRand() * targets.length)];
+            strike('보스', boss, tgt);
+          } else {
+            strike(a.o, a.m, boss);
+          }
+        }
+        renderRaid();
+        await wait(380);
+      }
+      if (raidAbort) return;
+
+      const won = boss.hp <= 0;
+      const resTxt = document.getElementById('rb-result-text');
+      if (won) {
+        const caught = Math.random() < 0.20; // Individual 20% catch chance per player!
+        if (caught) {
+          document.getElementById('rb-banner').textContent = `🎉 대박! ${boss.name} 포획 성공 (개인 20%)!`;
+          resTxt.textContent = `🎉 ${boss.name} 격파 & 포획 성공! (20% 당첨!)`;
+          const newLeg = createLegendaryMon(bossDef, Math.max(5, run.lv || (run.floor + 2)));
+          if (run.party.length < 6) {
+            run.party.push(newLeg);
+            rbLog(`<span class="text-emerald-300 font-bold">✨ ${newLeg.name}이(가) 파티에 합류했습니다!</span>`);
+          } else {
+            swapBox.classList.remove('hidden');
+            document.getElementById('rb-swap-grid').innerHTML = run.party.map((m, idx) =>
+              `<button type="button" data-sw="${idx}" class="p-1.5 rounded-lg bg-slate-700 hover:bg-emerald-600 text-[10px] font-bold text-white">${m.name} 교체</button>`
+            ).join('');
+            document.getElementById('rb-swap-grid').querySelectorAll('button').forEach(b => {
+              b.addEventListener('click', () => {
+                const idx = Number(b.getAttribute('data-sw'));
+                run.party[idx] = newLeg;
+                swapBox.classList.add('hidden');
+                resTxt.textContent = `✅ ${newLeg.name}으로 교체 완료!`;
+              });
+            });
+          }
+        } else {
+          run.bp = (run.bp || 0) + 40;
+          if (document.getElementById('hdr-bp')) document.getElementById('hdr-bp').textContent = run.bp;
+          document.getElementById('rb-banner').textContent = `${boss.name} 격파! 아쉽게도 도망갔다...`;
+          resTxt.textContent = `🏆 ${boss.name} 격파! 포획 실패(개인 20%) → 위로 보상 BP +40 지급!`;
+        }
+      } else {
+        document.getElementById('rb-banner').textContent = `${boss.name}에게 패배했습니다...`;
+        resTxt.textContent = `💥 레이드 패배 — 원래 라운드로 복귀합니다 (층/체력 손실 없음)`;
+      }
+      resBox.classList.remove('hidden');
+    }
+
+    // ===================== 🔴🟢 FINAL 65F: RED & GREEN 2:2 DOUBLE BATTLE (12 vs 12) =====================
+    // 12 COMPLETELY UNIQUE held items (zero duplicates!)
+    const RED_FINAL_TEAM = [
+      { id: 25,  name: '피카츄',   lv: 72, item: 'magnet',       moves: ['thunderbolt','voltTackle','ironTail','thunderWave'], isAce: true },
+      { id: 6,   name: '리자몽',   lv: 70, item: 'charcoal',     moves: ['heatWave','flamethrower','airSlash','dragonClaw'] },
+      { id: 3,   name: '이상해꽃', lv: 69, item: 'miracleSeed',  moves: ['energyBall','sludgeBomb','gigaDrain','sleepPowder'] },
+      { id: 9,   name: '거북왕',   lv: 69, item: 'mysticWater',  moves: ['surf','iceBeam','focusBlast','ironDefense'] },
+      { id: 143, name: '잠만보',   lv: 70, item: 'leftovers',    moves: ['bodySlam','earthquake','icePunch','recover'] },
+      { id: 131, name: '라프라스', lv: 69, item: 'neverMeltIce', moves: ['surf','blizzard','thunderbolt','amnesia'] },
+    ];
+    const GREEN_FINAL_TEAM = [
+      { id: 464, name: '거대코뿌리', lv: 72, item: 'softSand',     moves: ['earthquake','stoneEdge','megahorn','rockPolish'], isAce: true },
+      { id: 59,  name: '윈디',       lv: 70, item: 'lifeorb',      moves: ['flareBlitz','extremeSpeed','crunch','willOWisp'] },
+      { id: 18,  name: '피죤투',     lv: 69, item: 'scarf',        moves: ['braveBird','hyperVoice','steelWing','roost'] },
+      { id: 65,  name: '후딘',       lv: 70, item: 'sash',         moves: ['psychic','focusBlast','shadowBall','calmMind'] },
+      { id: 68,  name: '괴력몬',     lv: 69, item: 'blackBelt',    moves: ['closeCombat','rockSlide','icePunch','bulkUp'] },
+      { id: 103, name: '나시',       lv: 69, item: 'twistedSpoon', moves: ['energyBall','psychic','sludgeBomb','sleepPowder'] },
+    ];
+    const BLUE_FINAL_TEAM = [
+      { id: 36,  name: '픽시',   lv: 72, item: 'silkScarf',    moves: ['hyperVoice','iceBeam','thunderbolt','recover'], isAce: true },
+      { id: 94,  name: '팬텀',   lv: 70, item: 'spellTag',     moves: ['shadowBall','sludgeBomb','focusBlast','hypnosis'], isAce: true },
+      { id: 31,  name: '니드퀸', lv: 69, item: 'poisonBarb',   moves: ['poisonJab','earthquake','icePunch','willOWisp'] },
+      { id: 212, name: '핫삼',   lv: 69, item: 'metalCoat',    moves: ['bulletPunch','xScissor','crunch','swordsDance'] },
+      { id: 230, name: '킹드라', lv: 70, item: 'dragonFang',   moves: ['surf','dragonPulse','iceBeam','dragonDance'] },
+      { id: 197, name: '블래키', lv: 69, item: 'blackGlasses', moves: ['darkPulse','crunch','zenHeadbutt','amnesia'] },
+    ];
+
+    let f65Abort = false;
+    let f65Won = false;
+
+    function f65Log(html) {
+      const el = document.getElementById('f65-log');
+      if (!el) return;
+      const d = document.createElement('div'); d.innerHTML = html;
+      el.appendChild(d); el.scrollTop = el.scrollHeight;
+    }
+
+    function makeBossMon(def, owner) {
+      const validMoves = def.moves.filter(k => MOVES[k]);
+      const m = createMon(def.id, def.lv, validMoves.length ? validMoves : undefined);
+      m.item = def.item;
+      m.owner = owner;
+      m.isAce = !!def.isAce;
+      m.bonusStats = { hp: 14, atk: 14, def: 14, spa: 14, spd: 14, spe: 14 };
+      m.stats = calcStats(m.id, m.lv, m.bonusStats);
+      m.maxHp = Math.round(m.stats.hp * 2.0);
+      m.hp = m.maxHp;
+      m.sashUsed = false; m.status = null;
+      resetPP(m);
+      return m;
+    }
+
+    // Sync own party snapshot into Firebase whenever connected (for online raids & 65F zero-AI co-op!)
+    function syncMyPartyToMpSnapshot() {
+      if (!mp || !mp.connected || !mp.roomRef || !run || !Array.isArray(run.party)) return;
+      try {
+        mp.roomRef.child('partySnapshots').child(mp.pid).set({
+          nick: mp.nick || '플레이어',
+          party: run.party.map(serializeMonForMp),
+          ts: Date.now(),
+        }).catch(() => {});
+      } catch (e) {}
+    }
+    setInterval(syncMyPartyToMpSnapshot, 5000);
+
+    async function fetchOnlineFriendSnapshots() {
+      if (!mp || !mp.connected || !mp.roomRef) return [];
+      syncMyPartyToMpSnapshot();
+      try {
+        const snap = await mp.roomRef.child('partySnapshots').once('value');
+        const val = snap.val() || {};
+        return Object.entries(val)
+          .filter(([pid, data]) => pid !== mp.pid && data && Array.isArray(data.party) && data.party.length > 0)
+          .slice(0, 2) // max 2 friends (total 3 players)
+          .map(([pid, data]) => ({ pid, nick: data.nick || '친구', party: data.party.map(hydrateMonFromMp) }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function openRedGreenFinal() {
+      f65Abort = false; f65Won = false;
+      const modal = document.getElementById('modal-final-65');
+      const resBox = document.getElementById('f65-result');
+      document.getElementById('f65-log').innerHTML = '';
+      resBox.classList.add('hidden');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+
+      const cloneAlly = (m, owner) => {
+        const c = createMon(m.id, m.lv, [...m.moves]);
+        c.item = m.item || null; c.owner = owner;
+        if (m.bonusStats) { c.bonusStats = { ...m.bonusStats }; c.stats = calcStats(c.id, c.lv, c.bonusStats); }
+        c.maxHp = c.stats.hp * 2; c.hp = c.maxHp; c.sashUsed = false; c.status = null;
+        resetPP(c);
+        return c;
+      };
+
+      const onlineFriends = (mp && mp.connected) ? await fetchOnlineFriendSnapshots() : [];
+      const isOnline = !!(mp && mp.connected);
+      const isThreePlayer = isOnline ? onlineFriends.length >= 2 : false;
+
+      // Online: ZERO AI teammates! Only real connected players (2p = 12:12, 3p = 18:18)
+      // Solo (!isOnline): fill 1 AI partner for 2:2 (12:12)
+      const allyTeams = [run.party.slice(0, 6).map(m => cloneAlly(m, (mp && mp.nick) || '나'))];
+      if (isOnline) {
+        onlineFriends.forEach(fr => allyTeams.push(fr.party.slice(0, 6).map(m => cloneAlly(m, fr.nick))));
+      } else {
+        allyTeams.push(generateEnemyParty(64, 6).map(m => cloneAlly(m, '동료(AI)')));
+      }
+
+      const bossTeams = [
+        RED_FINAL_TEAM.map(d => makeBossMon(d, '레드')),
+        GREEN_FINAL_TEAM.map(d => makeBossMon(d, '그린')),
+      ];
+      if (isThreePlayer) {
+        bossTeams.push(BLUE_FINAL_TEAM.map(d => makeBossMon(d, '블루')));
+      }
+
+      // Toggle 3rd slot visibility for 3:3 (18 vs 18)
+      document.getElementById('f65-a3-wrap')?.classList.toggle('hidden', allyTeams.length < 3);
+      document.getElementById('f65-b3-wrap')?.classList.toggle('hidden', bossTeams.length < 3);
+
+      const allyIdx = allyTeams.map(() => 0);
+      const bossIdx = bossTeams.map(() => 0);
+      const totalAlly = allyTeams.reduce((s, t) => s + t.length, 0);
+      const totalBoss = bossTeams.reduce((s, t) => s + t.length, 0);
+
+      const updateSlot = (prefix, m, isRight) => {
+        if (!m) return;
+        const sp = document.getElementById(`${prefix}-sprite`);
+        const nm = document.getElementById(`${prefix}-name`);
+        const it = document.getElementById(`${prefix}-item`);
+        if (sp) sp.innerHTML = spriteHTML(m);
+        if (nm) nm.textContent = `${m.isAce ? '👑 ' : ''}${m.name} Lv.${m.lv}`;
+        if (it) {
+          const io = m.item ? getItemObj(m.item) : null;
+          it.textContent = io ? io.short || io.name : '';
+        }
+        setBar(`${prefix}-hp`, `${prefix}-hptxt`, m.hp, m.maxHp, isRight ? 'bg-rose-400' : 'bg-emerald-400');
+      };
+
+      const renderF65 = () => {
+        const leftAlive = allyTeams.reduce((s, t) => s + t.filter(x => x.hp > 0).length, 0);
+        const rightAlive = bossTeams.reduce((s, t) => s + t.filter(x => x.hp > 0).length, 0);
+        document.getElementById('f65-left-alive').textContent = `${leftAlive}/${totalAlly}`;
+        document.getElementById('f65-right-alive').textContent = `${rightAlive}/${totalBoss}`;
+        allyTeams.forEach((t, i) => {
+          const oEl = document.getElementById(`f65-a${i+1}-owner`);
+          if (oEl) oEl.textContent = t[0]?.owner || `플레이어${i+1}`;
+          if (allyIdx[i] !== -1) updateSlot(`f65-a${i+1}`, t[allyIdx[i]], false);
+        });
+        bossTeams.forEach((t, i) => {
+          if (bossIdx[i] !== -1) updateSlot(`f65-b${i+1}`, t[bossIdx[i]], true);
+        });
+      };
+
+      const doHit = (att, def, mv, multSpread = 1.0) => {
+        if (!att || !def || att.hp <= 0 || def.hp <= 0) return;
+        const eff = getEff(mv.type, def.types);
+        if (eff === 0) {
+          f65Log(`<span class="text-slate-400">  → ${def.name}에겐 효과가 없다!</span>`);
+          return;
+        }
+        const atk = mv.cat === 'spa' ? att.stats.spa : att.stats.atk;
+        const df = mv.cat === 'spa' ? def.stats.spd : def.stats.def;
+        const stab = att.types.includes(mv.type) ? 1.5 : 1;
+        let itemMult = 1;
+        if (att.item === 'lifeorb') itemMult *= 1.3;
+        const itObj = att.item ? getItemObj(att.item) : null;
+        if (itObj && itObj.boostType === mv.type) itemMult *= 1.1;
+        const raw = (((2 * att.lv / 5 + 2) * mv.pwr * atk / Math.max(1, df)) / 50 + 2) * stab * eff * itemMult * multSpread * (0.88 + Math.random() * 0.12);
+        let dmg = Math.max(1, Math.round(raw));
+        if (def.item === 'sash' && !def.sashUsed && def.hp === def.maxHp && dmg >= def.hp) {
+          dmg = def.hp - 1; def.sashUsed = true;
+          f65Log(`<span class="text-amber-300">  ✨ ${def.name}는 기합의띠로 버텼다!</span>`);
+        }
+        def.hp = Math.max(0, def.hp - dmg);
+        const eTxt = eff >= 2 ? ' <span class="text-amber-300">굉장!</span>' : '';
+        f65Log(`  → [${def.owner}] ${def.name} <span class="text-rose-300">-${dmg}</span>${eTxt}`);
+      };
+
+      const actMulti = (att, partners, foes) => {
+        if (!att || att.hp <= 0) return;
+        const livingFoes = foes.filter(x => x && x.hp > 0);
+        if (!livingFoes.length) return;
+        const mainTgt = livingFoes[Math.floor(Math.random() * livingFoes.length)];
+        const mk = chooseAIMove(att, mainTgt);
+        const mv = MOVES[mk] || MOVES.tackle;
+        if (!mv.pwr || mv.cat === 'status') {
+          if (mv.heal) {
+            const h = Math.round(att.maxHp * mv.heal);
+            att.hp = Math.min(att.maxHp, att.hp + h);
+            f65Log(`<span class="text-emerald-300">[${att.owner}] ${att.name}의 ${mv.name}! HP +${h}</span>`);
+          } else {
+            f65Log(`<span class="text-sky-300">[${att.owner}] ${att.name}의 ${mv.name}!</span>`);
+          }
+          return;
+        }
+        if (DOUBLE_SPREAD_MOVES.has(mk)) {
+          f65Log(`<span class="text-amber-200 font-bold">🌊 [${att.owner}] ${att.name}의 전체범위 [${mv.name}]!</span>`);
+          livingFoes.forEach(f => doHit(att, f, mv, 0.75));
+          partners.filter(p => p && p.hp > 0).forEach(p => doHit(att, p, mv, 0.75));
+        } else {
+          f65Log(`[${att.owner}] <b>${att.name}</b>의 ${mv.name}!`);
+          doHit(att, mainTgt, mv, 1.0);
+        }
+        if (att.item === 'lifeorb' && att.hp > 0) att.hp = Math.max(1, att.hp - Math.round(att.maxHp * 0.1));
+      };
+
+      const wait = (ms) => new Promise(r => setTimeout(r, ms));
+      renderF65();
+      const modeLabel = isThreePlayer ? '3:3 트리플 (18 vs 18) · 🔴레드 🟢그린 🔵블루' : `2:2 더블 (${totalAlly} vs ${totalBoss}) · 🔴레드 🟢그린`;
+      document.getElementById('f65-banner').textContent = `🔥 65층 최종 결전! ${modeLabel} 시작!`;
+      f65Log(`<span class="text-amber-300 font-bold">⚡ ${isThreePlayer ? '18마리' : '12마리'} 전원 중복 없는 고유 지닌도구 장착!</span>`);
+      await wait(700);
+
+      let turn = 0;
+      while (!f65Abort && turn < 260) {
+        allyTeams.forEach((t, i) => { if (allyIdx[i] !== -1 && t[allyIdx[i]]?.hp <= 0) allyIdx[i] = t.findIndex(x => x.hp > 0); });
+        bossTeams.forEach((t, i) => { if (bossIdx[i] !== -1 && t[bossIdx[i]]?.hp <= 0) bossIdx[i] = t.findIndex(x => x.hp > 0); });
+        const activeAllies = allyTeams.map((t, i) => allyIdx[i] !== -1 ? t[allyIdx[i]] : null).filter(Boolean);
+        const activeBosses = bossTeams.map((t, i) => bossIdx[i] !== -1 ? t[bossIdx[i]] : null).filter(Boolean);
+        if (!activeAllies.length || !activeBosses.length) break;
+
+        turn++;
+        const fighters = [
+          ...activeAllies.map(m => ({ m, partners: activeAllies.filter(p => p !== m), foes: activeBosses })),
+          ...activeBosses.map(m => ({ m, partners: activeBosses.filter(p => p !== m), foes: activeAllies })),
+        ];
+        fighters.sort((a, b) => (b.m.stats.spe * (b.m.item === 'scarf' ? 1.5 : 1)) - (a.m.stats.spe * (a.m.item === 'scarf' ? 1.5 : 1)));
+
+        for (const f of fighters) {
+          if (f65Abort || f.m.hp <= 0) continue;
+          actMulti(f.m, f.partners, f.foes);
+        }
+        fighters.forEach(f => {
+          if (f.m.hp > 0 && f.m.item === 'leftovers') f.m.hp = Math.min(f.m.maxHp, f.m.hp + Math.round(f.m.maxHp / 16));
+        });
+        renderF65();
+        await wait(420);
+      }
+      if (f65Abort) return;
+
+      const leftAlive = allyTeams.reduce((s, t) => s + t.filter(x => x.hp > 0).length, 0);
+      f65Won = leftAlive > 0;
+      const bossNames = isThreePlayer ? '레드 & 그린 & 블루' : '레드 & 그린';
+      const msg = f65Won
+        ? `🏆 전설의 챔피언 등극! ${bossNames} ${totalAlly}:${totalBoss} 최종 결전 승리!`
+        : `💥 ${bossNames}에게 패배했습니다... 57라운드부터 재정비 후 다시 도전하세요!`;
+      document.getElementById('f65-banner').textContent = msg;
+      document.getElementById('f65-result-text').textContent = msg;
+      resBox.classList.remove('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btn-raid-confirm')?.addEventListener('click', () => {
+        document.getElementById('modal-raid-alert').classList.add('hidden');
+        document.getElementById('modal-raid-alert').classList.remove('flex');
+        startLegendaryRaidBattle();
+      });
+      document.getElementById('btn-rb-skip')?.addEventListener('click', finishRaidAndReturn);
+      document.getElementById('btn-rb-done')?.addEventListener('click', finishRaidAndReturn);
+      document.getElementById('btn-f65-pause')?.addEventListener('click', () => {
+        f65Abort = true;
+        document.getElementById('modal-final-65').classList.add('hidden');
+        document.getElementById('modal-final-65').classList.remove('flex');
+        run.floor = 57;
+        playStairClimb(57, () => startFloorBattle(57));
+      });
+      document.getElementById('btn-f65-done')?.addEventListener('click', () => {
+        document.getElementById('modal-final-65').classList.add('hidden');
+        document.getElementById('modal-final-65').classList.remove('flex');
+        if (f65Won) {
+          run.best = Math.max(run.best || 0, 65);
+          if (typeof saveCloudAccount === 'function') try { saveCloudAccount(true); } catch (e) {}
+          run.floor = 64;
+          playStairClimb(64, () => startFloorBattle(64));
+        } else {
+          // Defeat at 65F -> drop back to 57F to re-farm BP & rebuild team!
+          run.floor = 57;
+          playStairClimb(57, () => startFloorBattle(57));
+        }
+      });
+    });
+  </script>
+
 </body>
 </html>
