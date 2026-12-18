@@ -367,6 +367,15 @@
         <div id="gym-live-stats" class="grid grid-cols-3 gap-2 text-[10px] text-center"></div>
       </div>
 
+      <div id="gym-manual-panel" class="hidden bg-gradient-to-b from-amber-950/80 to-slate-900 border-2 border-amber-400/70 rounded-xl p-3 space-y-2.5 shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <span id="gym-manual-title" class="text-xs font-black text-amber-300">🎮 관장전 수동 명령 (방장/솔로 조종)</span>
+          <button id="btn-gym-manual-switch-toggle" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/80 hover:bg-sky-400 text-slate-950 text-[11px] font-black transition">🔄 포켓몬 교체</button>
+        </div>
+        <div id="gym-manual-moves" class="grid grid-cols-2 gap-2"></div>
+        <div id="gym-manual-switches" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+
       <div class="bg-slate-900/80 border border-violet-500/40 rounded-xl p-2.5 space-y-1.5">
         <div class="text-[10px] font-black text-violet-300 px-0.5">우리 팀 대기 포켓몬 (나머지 5마리 · 실시간 HP)</div>
         <div id="gym-bench-party" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
@@ -1873,20 +1882,20 @@
       }
     }
 
-    function promptManualTurn(mon, enemy, party, activeIdx) {
+    function promptManualTurn(mon, enemy, party, activeIdx, prefix = 'bt', owners = null) {
       return new Promise(resolve => {
         ensurePP(mon);
-        const panel = document.getElementById('bt-manual-panel');
-        const title = document.getElementById('bt-manual-title');
-        const mvBox = document.getElementById('bt-manual-moves');
-        const swBox = document.getElementById('bt-manual-switches');
-        const swBtn = document.getElementById('btn-manual-switch-toggle');
+        const panel = document.getElementById(`${prefix}-manual-panel`);
+        const title = document.getElementById(`${prefix}-manual-title`);
+        const mvBox = document.getElementById(`${prefix}-manual-moves`);
+        const swBox = document.getElementById(`${prefix}-manual-switches`);
+        const swBtn = document.getElementById(prefix === 'gym' ? 'btn-gym-manual-switch-toggle' : 'btn-manual-switch-toggle');
         if (!panel || !mvBox || !swBox) { resolve({ type: 'move', key: chooseAIMove(mon, enemy) }); return; }
 
         panel.classList.remove('hidden');
         mvBox.classList.remove('hidden');
         swBox.classList.add('hidden');
-        if (title) title.textContent = `🎮 ${mon.name}의 차례! 기술 또는 교체 선택`;
+        if (title) title.textContent = `🎮 ${owners && owners[activeIdx] ? `[${owners[activeIdx]}] ` : ''}${mon.name}의 차례! 기술 또는 교체 선택`;
         if (swBtn) {
           swBtn.classList.remove('hidden');
           swBtn.textContent = '🔄 포켓몬 교체';
@@ -1936,7 +1945,7 @@
           b.className = 'text-left rounded-xl p-2 border-2 border-sky-400/60 bg-slate-800 hover:bg-sky-900/40 transition flex items-center gap-2';
           b.innerHTML = `<div class="w-10 h-10 shrink-0">${spriteHTML(m)}</div>
             <div class="min-w-0 flex-1">
-              <div class="font-black text-[11px] text-white truncate">${m.name}</div>
+              <div class="font-black text-[11px] text-white truncate">${owners && owners[idx] ? `<span class="text-indigo-300">[${owners[idx]}]</span> ` : ''}${m.name}</div>
               <div class="text-[9px] font-mono text-emerald-300">HP ${m.hp}/${m.maxHp}</div>
               <div class="flex gap-0.5 mt-0.5 flex-wrap">${typeBadges(m.types)}</div>
             </div>`;
@@ -1956,16 +1965,16 @@
       });
     }
 
-    function promptManualSwitchOnly(party, enemy, excludeIdx = -1, labelTxt = '다음에 내보낼 포켓몬을 선택하세요!') {
+    function promptManualSwitchOnly(party, enemy, excludeIdx = -1, labelTxt = '다음에 내보낼 포켓몬을 선택하세요!', prefix = 'bt', owners = null) {
       return new Promise(resolve => {
         const alive = party.map((m, i) => ({ m, i })).filter(x => x.m && x.m.hp > 0 && x.i !== excludeIdx);
         if (!alive.length) { resolve(-1); return; }
         if (alive.length === 1) { resolve(alive[0].i); return; }
-        const panel = document.getElementById('bt-manual-panel');
-        const title = document.getElementById('bt-manual-title');
-        const mvBox = document.getElementById('bt-manual-moves');
-        const swBox = document.getElementById('bt-manual-switches');
-        const swBtn = document.getElementById('btn-manual-switch-toggle');
+        const panel = document.getElementById(`${prefix}-manual-panel`);
+        const title = document.getElementById(`${prefix}-manual-title`);
+        const mvBox = document.getElementById(`${prefix}-manual-moves`);
+        const swBox = document.getElementById(`${prefix}-manual-switches`);
+        const swBtn = document.getElementById(prefix === 'gym' ? 'btn-gym-manual-switch-toggle' : 'btn-manual-switch-toggle');
         if (!panel || !swBox) { resolve(pickBestMatchupIndex(party, enemy, excludeIdx)); return; }
 
         panel.classList.remove('hidden');
@@ -1988,7 +1997,7 @@
           b.className = 'text-left rounded-xl p-2 border-2 border-amber-400/70 bg-slate-800 hover:bg-amber-900/30 transition flex items-center gap-2';
           b.innerHTML = `<div class="w-10 h-10 shrink-0">${spriteHTML(m)}</div>
             <div class="min-w-0 flex-1">
-              <div class="font-black text-[11px] text-white truncate">${m.name}</div>
+              <div class="font-black text-[11px] text-white truncate">${owners && owners[i] ? `<span class="text-indigo-300">[${owners[i]}]</span> ` : ''}${m.name}</div>
               <div class="text-[9px] font-mono text-emerald-300">HP ${m.hp}/${m.maxHp}</div>
               <div class="flex gap-0.5 mt-0.5 flex-wrap">${typeBadges(m.types)}</div>
             </div>`;
@@ -2078,12 +2087,33 @@
             await pauseableWait(620);
           }
         }
-        const p = run.party[pIdx];
+        let p = run.party[pIdx];
         const e = enemyParty[eIdx];
+        let manualMoveKey = null;
+        let onlyEnemyActs = false;
+        if (isManualMode) {
+          const act = await promptManualTurn(p, e, run.party, pIdx);
+          if (act && act.type === 'switch' && run.party[act.idx] && run.party[act.idx].hp > 0) {
+            run.party[pIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            pIdx = act.idx;
+            p = run.party[pIdx];
+            btStallTurns = 0;
+            btLastPair = `${pIdx}-${eIdx}`;
+            setBanner('bt-banner-text', `🔄 ${p.name}(으)로 직접 교체!`, 'text-sky-300');
+            btLog(`직접 ${p.name}(으)로 교체했다!`, 'text-sky-300 font-bold');
+            renderBattleUnit('bt-p', p); renderBenchStrip('bt-bench-party', run.party, pIdx);
+            await pauseableWait(480);
+            onlyEnemyActs = true;
+          } else {
+            manualMoveKey = (act && act.key) ? act.key : chooseAIMove(p, e);
+          }
+        }
         const pSpd = p.stats.spe * (p.status === 'par' ? 0.5 : 1) * (p.item === 'scarf' ? 1.5 : 1);
         const eSpd = e.stats.spe * (e.status === 'par' ? 0.5 : 1) * (e.item === 'scarf' ? 1.5 : 1);
         const pFirst = pSpd >= eSpd;
-        const order = pFirst ? [['p', p, e], ['e', e, p]] : [['e', e, p], ['p', p, e]];
+        const order = onlyEnemyActs
+          ? [['e', e, p]]
+          : (pFirst ? [['p', p, e], ['e', e, p]] : [['e', e, p], ['p', p, e]]);
 
         for (const [side, att, def] of order) {
           if (run.abort || att.hp <= 0 || def.hp <= 0) continue;
@@ -2105,24 +2135,7 @@
             await pauseableWait(650);
             continue;
           }
-          let mk;
-          if (side === 'p' && isManualMode) {
-            const act = await promptManualTurn(att, def, run.party, pIdx);
-            if (act && act.type === 'switch' && run.party[act.idx] && run.party[act.idx].hp > 0) {
-              run.party[pIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-              pIdx = act.idx;
-              btStallTurns = 0;
-              btLastPair = `${pIdx}-${eIdx}`;
-              setBanner('bt-banner-text', `🔄 ${run.party[pIdx].name}(으)로 직접 교체!`, 'text-sky-300');
-              btLog(`직접 ${run.party[pIdx].name}(으)로 교체했다!`, 'text-sky-300 font-bold');
-              renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
-              await pauseableWait(520);
-              continue;
-            }
-            mk = (act && act.key) ? act.key : chooseAIMove(att, def);
-          } else {
-            mk = chooseAIMove(att, def);
-          }
+          const mk = (side === 'p' && manualMoveKey) ? manualMoveKey : chooseAIMove(att, def);
           const mv = MOVES[mk];
           if (mk !== 'struggle') { ensurePP(att); att.pp[mk] = Math.max(0, att.pp[mk] - 1); }
           const label = side === 'p' ? att.name : `상대 ${att.name}`;
@@ -2819,7 +2832,11 @@
       gymPicksRef: null,
       gymEnemyRef: null,
       gymLiveRef: null,
+      gymTurnReqRef: null,
+      gymTurnAnsRef: null,
       lastLogSeq: -1,
+      lastTurnReqSeq: -1,
+      latestLiveSnap: null,
       myPickSentFloor: null,
       liveBattleShownFloor: null,
       mvpShownFloor: null,
@@ -3088,11 +3105,17 @@
       if (mp.gymPicksRef) mp.gymPicksRef.off();
       if (mp.gymEnemyRef) mp.gymEnemyRef.off();
       if (mp.gymLiveRef) mp.gymLiveRef.off();
+      if (mp.gymTurnReqRef) mp.gymTurnReqRef.off();
+      if (mp.gymTurnAnsRef) mp.gymTurnAnsRef.off();
       mp.playersRef = null;
       mp.sessionRef = null;
       mp.gymPicksRef = null;
       mp.gymEnemyRef = null;
       mp.gymLiveRef = null;
+      mp.gymTurnReqRef = null;
+      mp.gymTurnAnsRef = null;
+      mp.lastTurnReqSeq = -1;
+      mp.latestLiveSnap = null;
     }
 
     async function joinRoomCommon(code, asHost) {
@@ -3228,6 +3251,9 @@
       if (mp.gymPicksRef) { mp.gymPicksRef.off(); mp.gymPicksRef = null; }
       if (mp.gymEnemyRef) { mp.gymEnemyRef.off(); mp.gymEnemyRef = null; }
       if (mp.gymLiveRef) { mp.gymLiveRef.off(); mp.gymLiveRef = null; }
+      if (mp.gymTurnReqRef) { mp.gymTurnReqRef.off(); mp.gymTurnReqRef = null; }
+      if (mp.gymTurnAnsRef) { mp.gymTurnAnsRef.off(); mp.gymTurnAnsRef = null; }
+      mp.lastTurnReqSeq = -1;
     }
 
     let mpGymPicksCache = {};
@@ -3252,6 +3278,7 @@
 
     function renderRemoteGymSnapshot(snapVal) {
       if (!snapVal || !snapVal.team || !snapVal.gymTeam) return;
+      mp.latestLiveSnap = snapVal;
       const team = snapVal.team.map(hydrateMonFromMp);
       const gymTeam = snapVal.gymTeam.map(hydrateMonFromMp);
       const owners = snapVal.owners || ['나', '나', '민수(AI)', '민수(AI)', '지훈(AI)', '지훈(AI)'];
@@ -3301,10 +3328,15 @@
       mp.gymEnemyRef = gRef.child('enemyTeam');
       mp.gymPicksRef = gRef.child('picks');
       mp.gymLiveRef = gRef.child('live');
+      mp.gymTurnReqRef = gRef.child('turnReq');
+      mp.gymTurnAnsRef = gRef.child('turnAns');
+      mp.lastTurnReqSeq = -1;
 
       // Sync shared Gym Leader 6-mon entry
       if (mp.isHost) {
         gRef.child('live').remove().catch(() => {});
+        gRef.child('turnReq').remove().catch(() => {});
+        gRef.child('turnAns').remove().catch(() => {});
         gRef.child('picks').remove().catch(() => {});
         gRef.child('enemyTeam').set({
           leaderName: pendingLeaderName,
@@ -3340,6 +3372,53 @@
           }
         }
       });
+
+      // Guest listens for tag-team baton-pass turn requests belonging to THIS guest!
+      if (!mp.isHost) {
+        mp.gymTurnReqRef.on('value', async (snap) => {
+          const req = snap.val();
+          if (!req || req.ownerPid !== mp.pid || req.seq === mp.lastTurnReqSeq) return;
+          mp.lastTurnReqSeq = req.seq;
+          const live = mp.latestLiveSnap;
+          if (!live || !live.team || !live.gymTeam) return;
+          const team = live.team.map(hydrateMonFromMp);
+          const gymTeam = live.gymTeam.map(hydrateMonFromMp);
+          const owners = live.owners || [];
+          const pMon = team[req.aIdx];
+          const eMon = gymTeam[req.eIdx];
+          if (!pMon || !eMon) return;
+
+          // If guest has 완전자동 ON, reply immediately with AI move!
+          if (isFullAuto) {
+            const mk = chooseAIMove(pMon, eMon);
+            mp.gymTurnAnsRef.set({ seq: req.seq, type: 'move', key: mk, ts: Date.now() }).catch(() => {});
+            return;
+          }
+
+          // Otherwise show interactive control panel with 15s safety timeout!
+          setBanner('gym-banner-text', `🎮 내 차례! [${pMon.name}] 기술 또는 교체를 고르세요 (15초)`, 'text-amber-300');
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            if (pendingManualResolve) pendingManualResolve({ type: 'move', key: chooseAIMove(pMon, eMon) });
+            else mp.gymTurnAnsRef.set({ seq: req.seq, type: 'move', key: chooseAIMove(pMon, eMon), ts: Date.now() }).catch(() => {});
+          }, 15000);
+
+          const choice = await promptManualTurn(pMon, eMon, team, req.aIdx, 'gym', owners);
+          clearTimeout(timer);
+          if (settled) return;
+          settled = true;
+          const ans = {
+            seq: req.seq,
+            type: (choice && choice.type === 'switch') ? 'switch' : 'move',
+            key: (choice && choice.key) ? choice.key : chooseAIMove(pMon, eMon),
+            idx: (choice && typeof choice.idx === 'number') ? choice.idx : -1,
+            ts: Date.now(),
+          };
+          mp.gymTurnAnsRef.set(ans).catch(() => {});
+        });
+      }
 
       // Guest watches host's live battle feed
       if (!mp.isHost) {
@@ -3397,6 +3476,7 @@
       // Build 6-mon ally team from connected players' picks + AI fillers
       const team = [];
       const owners = [];
+      const ownerPids = [];
       const ownerOrder = [];
       const perP = getGymPicksRequired();
       const entries = Object.entries(mp.players || {}).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
@@ -3410,6 +3490,7 @@
           if (team.length >= 6) break;
           team.push(hydrateMonFromMp(pm));
           owners.push(label);
+          ownerPids.push(pid);
         }
       }
       const aiPool = ['민수(AI)', '지훈(AI)', '서연(AI)'];
@@ -3422,10 +3503,11 @@
         for (let k = 0; k < need; k++) {
           team.push(createMon(pickRandomSpeciesForLevel(lv), lv));
           owners.push(label);
+          ownerPids.push('AI');
         }
       }
 
-      await runGymRelayBattle(floor, team, owners, ownerOrder, true);
+      await runGymRelayBattle(floor, team, owners, ownerOrder, true, ownerPids);
     }
 
     // ===================== STAIR CLIMB =====================
@@ -3679,7 +3761,48 @@
       await runGymRelayBattle(gymFloorNum, team, owners, ownerOrder, false);
     }
 
-    async function runGymRelayBattle(floorNum, team, owners, ownerOrder, broadcastMp) {
+    function waitForRemoteOwnerTurn(seq, ownerPid, ownerNick, aIdx, eIdx, fallbackMon, fallbackEnemy) {
+      return new Promise(resolve => {
+        if (!mp.gymTurnReqRef || !mp.gymTurnAnsRef) {
+          resolve({ type: 'move', key: chooseAIMove(fallbackMon, fallbackEnemy) });
+          return;
+        }
+        let done = false;
+        const onAns = (snap) => {
+          const val = snap.val();
+          if (!val || val.seq !== seq || done) return;
+          done = true;
+          clearTimeout(timer);
+          mp.gymTurnAnsRef.off('value', onAns);
+          resolve(val);
+        };
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true;
+          mp.gymTurnAnsRef.off('value', onAns);
+          resolve({ type: 'move', key: chooseAIMove(fallbackMon, fallbackEnemy), timedOut: true });
+        }, 16000);
+        mp.gymTurnAnsRef.on('value', onAns);
+        mp.gymTurnReqRef.set({
+          seq,
+          ownerPid,
+          ownerNick,
+          aIdx,
+          eIdx,
+          ts: Date.now(),
+        }).catch(() => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          mp.gymTurnAnsRef.off('value', onAns);
+          resolve({ type: 'move', key: chooseAIMove(fallbackMon, fallbackEnemy) });
+        });
+      });
+    }
+
+    async function runGymRelayBattle(floorNum, team, owners, ownerOrder, broadcastMp, ownerPids = null) {
+      const pids = Array.isArray(ownerPids) && ownerPids.length === team.length ? ownerPids : owners.map(() => 'HOST');
+      let turnReqSeq = 0;
       gymFloorNum = floorNum;
       const leaderName = pendingLeaderName || GYM_LEADERS[(Math.floor(floorNum / 10) - 1) % GYM_LEADERS.length];
       const gymTeam = pendingGymTeam.length === 6
@@ -3771,7 +3894,7 @@
           openGymPrep(floorNum);
           return;
         }
-        if (!hasEffectiveAttack(team[aIdx], gymTeam[eIdx])) {
+        if (!(isManualMode && (!mp.connected || mp.isHost)) && !hasEffectiveAttack(team[aIdx], gymTeam[eIdx])) {
           const effIdx = pickEffectiveIndex(team, gymTeam[eIdx], aIdx);
           if (effIdx >= 0) {
             team[aIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
@@ -3783,7 +3906,7 @@
             renderGymRelay();
             await pauseableWait(560);
           }
-        } else if (gymStallTurns >= 8) {
+        } else if (!(isManualMode && (!mp.connected || mp.isHost)) && gymStallTurns >= 8) {
           const altIdx = pickBestMatchupIndex(team, gymTeam[eIdx], aIdx);
           if (altIdx >= 0) {
             team[aIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
@@ -3796,11 +3919,66 @@
             await pauseableWait(560);
           }
         }
-        const p = team[aIdx];
+        let p = team[aIdx];
         const e = gymTeam[eIdx];
+        const curOwnerPid = pids[aIdx] || 'HOST';
+        const isRemoteOwner = mp.connected && mp.isHost && curOwnerPid !== 'AI' && curOwnerPid !== mp.pid && curOwnerPid !== 'HOST';
+        const hostSelfManual = isManualMode && (!mp.connected || curOwnerPid === mp.pid || curOwnerPid === 'HOST');
+        let gymManualMoveKey = null;
+        let gymOnlyEnemyActs = false;
+
+        if (isRemoteOwner && !isFullAuto) {
+          turnReqSeq += 1;
+          setBanner('gym-banner-text', `⏳ [${owners[aIdx]}]의 조종 차례! 선택 대기 중 (15초)...`, 'text-indigo-300');
+          pushLive('fighting');
+          const act = await waitForRemoteOwnerTurn(turnReqSeq, curOwnerPid, owners[aIdx], aIdx, eIdx, p, e);
+          if (act && act.timedOut) {
+            gLog(`⏱ ${owners[aIdx]} 시간 초과 → AI가 자동 선택했습니다.`, 'text-slate-400');
+          }
+          if (act && act.type === 'switch' && team[act.idx] && team[act.idx].hp > 0) {
+            team[aIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            aIdx = act.idx;
+            p = team[aIdx];
+            gymStallTurns = 0;
+            gymLastPair = `${aIdx}-${eIdx}`;
+            setBanner('gym-banner-text', `🔄 ${owners[aIdx]}의 ${p.name}(으)로 바통 터치!`, 'text-sky-300');
+            gLog(`바통 터치! ${owners[aIdx]}의 ${p.name} 출격!`, 'text-sky-300 font-bold');
+            renderGymRelay();
+            await pauseableWait(460);
+            gymOnlyEnemyActs = true;
+          } else {
+            gymManualMoveKey = (act && act.key) ? act.key : chooseAIMove(p, e);
+          }
+        } else if (hostSelfManual) {
+          let settled = false;
+          const tmr = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            if (pendingManualResolve) pendingManualResolve({ type: 'move', key: chooseAIMove(p, e) });
+          }, mp.connected ? 15000 : 9999999);
+          const act = await promptManualTurn(p, e, team, aIdx, 'gym', owners);
+          clearTimeout(tmr);
+          settled = true;
+          if (act && act.type === 'switch' && team[act.idx] && team[act.idx].hp > 0) {
+            team[aIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            aIdx = act.idx;
+            p = team[aIdx];
+            gymStallTurns = 0;
+            gymLastPair = `${aIdx}-${eIdx}`;
+            setBanner('gym-banner-text', `🔄 ${owners[aIdx]}의 ${p.name}(으)로 바통 터치!`, 'text-sky-300');
+            gLog(`${owners[aIdx]}의 ${p.name}(으)로 교체했다!`, 'text-sky-300 font-bold');
+            renderGymRelay();
+            await pauseableWait(460);
+            gymOnlyEnemyActs = true;
+          } else {
+            gymManualMoveKey = (act && act.key) ? act.key : chooseAIMove(p, e);
+          }
+        }
         const pSpd = p.stats.spe * (p.status === 'par' ? 0.5 : 1) * (p.item === 'scarf' ? 1.5 : 1);
         const eSpd = e.stats.spe * (e.status === 'par' ? 0.5 : 1) * (e.item === 'scarf' ? 1.5 : 1);
-        const order = pSpd >= eSpd ? [['a', p, e], ['e', e, p]] : [['e', e, p], ['a', p, e]];
+        const order = gymOnlyEnemyActs
+          ? [['e', e, p]]
+          : (pSpd >= eSpd ? [['a', p, e], ['e', e, p]] : [['e', e, p], ['a', p, e]]);
 
         for (const [side, att, def] of order) {
           if (att.hp <= 0 || def.hp <= 0) continue;
@@ -3823,7 +4001,7 @@
             continue;
           }
 
-          const mk = chooseAIMove(att, def);
+          const mk = (side === 'a' && gymManualMoveKey) ? gymManualMoveKey : chooseAIMove(att, def);
           const mv = MOVES[mk];
           if (mk !== 'struggle') { ensurePP(att); att.pp[mk] = Math.max(0, att.pp[mk] - 1); }
           const who = side === 'a' ? `${owners[aIdx]}의 ${att.name}` : `[관장] ${att.name}`;
@@ -3932,7 +4110,9 @@
         }
         if (team[aIdx].hp <= 0) {
           gLog(`${owners[aIdx]}의 ${team[aIdx].name} 쓰러짐!`, 'text-rose-400 font-bold');
-          const nextA = pickRandomAlive(team);
+          const nextA = (isManualMode && (!mp.connected || mp.isHost))
+            ? await promptManualSwitchOnly(team, gymTeam[eIdx], -1, `쓰러졌다! 다음 출전 포켓몬을 직접 선택하세요`, 'gym', owners)
+            : pickRandomAlive(team);
           if (nextA < 0) {
             const backFloor = getDefeatBackFloor(gymFloorNum);
             pushLive('lost', { msg: `아쉬운 패배... ${backFloor}층으로 이동합니다.`, cls: 'text-rose-300 font-black' });
