@@ -218,6 +218,11 @@
       </div>
 
       <!-- Battle Log -->
+      <div class="bg-slate-900/80 border border-slate-700/70 rounded-xl p-2.5 space-y-1.5">
+        <div class="text-[10px] font-black text-sky-300 px-0.5">대기 포켓몬 (나머지 5마리 · 실시간 HP)</div>
+        <div id="bt-bench-party" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      </div>
+
       <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3">
         <div id="bt-log" class="h-36 overflow-y-auto space-y-1 text-xs font-medium text-slate-200"></div>
       </div>
@@ -309,7 +314,7 @@
           <div id="gym-enemy-preview" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
         </div>
         <div>
-          <div class="text-xs font-bold text-sky-300 mb-2">내 파티에서 카운터 2마리 선택 (1:1 랜덤 승자 연전 · 전 포켓몬 HP 3배!)</div>
+          <div class="text-xs font-bold text-sky-300 mb-2">내 파티에서 카운터 2마리 선택 (1:1 랜덤 승자 연전 · 전 포켓몬 HP 2배!)</div>
           <div id="gym-mp-waiting" class="hidden mb-3 rounded-xl bg-indigo-950/70 border border-indigo-400/50 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div id="gym-mp-status-list" class="flex flex-wrap items-center gap-2 font-bold text-indigo-100"></div>
             <button id="btn-gym-mp-force" type="button" class="hidden px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black transition">AI로 빈자리 채우고 바로 시작</button>
@@ -339,7 +344,7 @@
 
       <div id="gym-arena" class="relative arena-bg rounded-2xl border-2 border-violet-500/70 overflow-hidden shadow-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-          <span class="px-2 py-0.5 rounded-full bg-violet-500/30 border border-violet-400/50 text-violet-200">1:1 랜덤 승자 연전 · HP 3배 · 회피 10%</span>
+          <span class="px-2 py-0.5 rounded-full bg-violet-500/30 border border-violet-400/50 text-violet-200">1:1 랜덤 승자 연전 · HP 2배 · 회피 10%</span>
           <div class="flex items-center gap-3">
             <span class="text-sky-300">우리 팀: <strong id="gym-ally-left">6</strong>/6</span>
             <span class="text-rose-300">관장: <strong id="gym-enemy-left">6</strong>/6</span>
@@ -350,6 +355,11 @@
           <div id="gym-enemy-card" class="rounded-2xl bg-slate-900/90 border-2 border-rose-400/70 p-3 space-y-2 transition"></div>
         </div>
         <div id="gym-live-stats" class="grid grid-cols-3 gap-2 text-[10px] text-center"></div>
+      </div>
+
+      <div class="bg-slate-900/80 border border-violet-500/40 rounded-xl p-2.5 space-y-1.5">
+        <div class="text-[10px] font-black text-violet-300 px-0.5">우리 팀 대기 포켓몬 (나머지 5마리 · 실시간 HP)</div>
+        <div id="gym-bench-party" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
       </div>
 
       <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3">
@@ -1349,6 +1359,37 @@
     function hpColor(pct) {
       return pct > 50 ? 'bg-emerald-400' : pct > 22 ? 'bg-amber-400' : 'bg-rose-500';
     }
+    const STATUS_LABEL_KO = { burn: '화상', par: '마비', slp: '잠듦', tox: '맹독', frz: '얼음' };
+    const STATUS_CURE_MSG = {
+      burn: '의 화상이 나았다!',
+      par: '의 마비가 풀렸다!',
+      slp: '은(는) 눈을 떴다!',
+      tox: '의 맹독이 풀렸다!',
+      frz: '의 얼음이 녹았다!',
+    };
+    function applyStatusEffect(target, st, logFn) {
+      if (!target || target.status) return false;
+      target.status = st;
+      const turns = 1 + Math.floor(Math.random() * 4); // 1~4 turns random!
+      target.statusTurns = turns;
+      target.sleepTurns = turns;
+      if (logFn) logFn(`  → ${target.name} ${STATUS_LABEL_KO[st] || st}! (${turns}턴)`, 'text-amber-300');
+      return true;
+    }
+    function tickStatusRecovery(mon, logFn) {
+      if (!mon || !mon.status || mon.hp <= 0) return;
+      if (typeof mon.statusTurns !== 'number') mon.statusTurns = 1 + Math.floor(Math.random() * 4);
+      mon.statusTurns -= 1;
+      mon.sleepTurns = mon.statusTurns;
+      if (mon.statusTurns <= 0) {
+        const old = mon.status;
+        mon.status = null;
+        mon.statusTurns = 0;
+        mon.sleepTurns = 0;
+        if (logFn) logFn(`✨ ${mon.name}${STATUS_CURE_MSG[old] || '의 상태이상이 풀렸다!'}`, 'text-emerald-300 font-bold');
+      }
+    }
+
     function boostMult(b) {
       return b >= 0 ? (2 + b) / 2 : 2 / (2 - b);
     }
@@ -1621,7 +1662,7 @@
       const stEl = document.getElementById(`${prefix}-status`);
       if (mon.status) {
         stEl.classList.remove('hidden');
-        stEl.textContent = mon.status === 'burn' ? '화상' : mon.status === 'par' ? '마비' : mon.status === 'slp' ? '잠듦' : '맹독';
+        stEl.textContent = STATUS_LABEL_KO[mon.status] || mon.status;
         stEl.className = `px-1.5 py-0.5 rounded text-[10px] font-black text-white ${mon.status === 'burn' ? 'bg-orange-600' : mon.status === 'par' ? 'bg-amber-500 text-slate-950' : 'bg-purple-600'}`;
       } else {
         stEl.classList.add('hidden');
@@ -1632,6 +1673,43 @@
     function getDefeatBackFloor(floor) {
       const checkpoint = Math.floor((Math.max(1, floor) - 1) / 10) * 10 + 1;
       return Math.max(checkpoint, floor - 2);
+    }
+
+    function renderBenchStrip(elId, party, activeIdx, owners = null) {
+      const el = document.getElementById(elId);
+      if (!el || !Array.isArray(party)) return;
+      const cards = [];
+      party.forEach((m, idx) => {
+        if (!m || idx === activeIdx) return;
+        const pct = Math.max(0, Math.round((m.hp / Math.max(1, m.maxHp)) * 100));
+        const dead = m.hp <= 0;
+        const itObj = m.item ? getItemObj(m.item) : null;
+        const stTxt = m.status ? (STATUS_LABEL_KO[m.status] || m.status) : '';
+        const ownerTag = owners && owners[idx] ? `<span class="text-[9px] text-indigo-300 font-bold truncate">${owners[idx]}</span>` : '';
+        cards.push(`<div class="rounded-lg p-2 border ${dead ? 'bg-slate-950/70 border-slate-800 opacity-55' : 'bg-slate-800/85 border-slate-700'} space-y-1 min-w-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <div class="w-8 h-8 shrink-0 ${dead ? 'grayscale' : ''}">${spriteHTML(m)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-black text-white truncate">${m.name}</span>
+                ${dead ? '<span class="text-[8px] font-black text-rose-400 shrink-0">기절</span>' : (stTxt ? `<span class="px-1 rounded text-[8px] font-black bg-amber-400 text-slate-950 shrink-0">${stTxt}</span>` : '')}
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[9px] font-mono text-slate-400">Lv.${m.lv}</span>
+                ${itObj ? `<span class="text-[8px] font-bold text-amber-300 truncate">${itObj.short}</span>` : ownerTag}
+              </div>
+            </div>
+          </div>
+          <div class="h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div class="h-full ${hpColor(pct)} transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+          <div class="flex justify-between text-[9px] font-mono text-slate-300">
+            <span>HP</span>
+            <span class="${dead ? 'text-rose-400 font-bold' : ''}">${m.hp}/${m.maxHp}</span>
+          </div>
+        </div>`);
+      });
+      el.innerHTML = cards.join('');
     }
 
     // ===================== 1v1 AUTO BATTLE LOOP =====================
@@ -1662,7 +1740,7 @@
       };
 
       updateBalls();
-      renderBattleUnit('bt-p', run.party[pIdx]);
+      renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
       renderBattleUnit('bt-e', enemyParty[eIdx]);
       setBanner('bt-banner-text', `${floor}층 전투 시작! ${run.party[pIdx].name} VS ${enemyParty[eIdx].name}`);
       btLog(`${floor}층 자동 전투 시작! (상대 ${enemyParty.length}마리)`, 'text-amber-300 font-bold');
@@ -1727,9 +1805,7 @@
               Object.entries(mv.boost).forEach(([k, v]) => att.boosts[k] = Math.min(6, att.boosts[k] + v));
               btLog(`  → 능력치가 올랐다!`, 'text-sky-300');
             } else if (mv.inflict && !def.status && Math.random() * 100 < mv.acc) {
-              def.status = mv.inflict;
-              if (mv.inflict === 'slp') def.sleepTurns = 1 + Math.floor(Math.random() * 2);
-              btLog(`  → ${def.name} ${mv.inflict === 'burn' ? '화상' : mv.inflict === 'par' ? '마비' : mv.inflict === 'slp' ? '잠듦' : '맹독'}!`, 'text-amber-300');
+              applyStatusEffect(def, mv.inflict, btLog);
             }
           } else {
             if (Math.random() * 100 >= mv.acc) {
@@ -1772,13 +1848,13 @@
                 }
                 if (mv.effect && def.hp > 0 && !def.status) {
                   Object.entries(mv.effect).forEach(([st, ch]) => {
-                    if (Math.random() < ch) { def.status = st; btLog(`  → ${def.name} 상태이상(${st})!`, 'text-amber-300'); }
+                    if (Math.random() < ch) applyStatusEffect(def, st, btLog);
                   });
                 }
               }
             }
           }
-          renderBattleUnit('bt-p', run.party[pIdx]);
+          renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
           renderBattleUnit('bt-e', enemyParty[eIdx]);
           await pauseableWait(620);
         }
@@ -1795,8 +1871,9 @@
             m.hp = Math.max(0, m.hp - d);
             btLog(`${m.name}은(는) ${m.status === 'burn' ? '화상' : '맹독'}으로 ${d} 피해!`, 'text-rose-300');
           }
+          tickStatusRecovery(m, btLog);
         }
-        renderBattleUnit('bt-p', run.party[pIdx]);
+        renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
         renderBattleUnit('bt-e', enemyParty[eIdx]);
 
         if (enemyParty[eIdx].hp <= 0) {
@@ -1825,7 +1902,7 @@
             pIdx = pick.pi;
             setBanner('bt-banner-text', `🔄 ${run.party[pIdx].name}(으)로 랜덤 교체!`, 'text-sky-300');
             btLog(`내 포켓몬도 ${run.party[pIdx].name}(으)로 랜덤 교체되었다!`, 'text-sky-300 font-semibold');
-            renderBattleUnit('bt-p', run.party[pIdx]);
+            renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
             await pauseableWait(680);
           }
         }
@@ -1842,7 +1919,7 @@
           }
           pIdx = nextP;
           setBanner('bt-banner-text', `가라, ${run.party[pIdx].name}!`, 'text-sky-300');
-          renderBattleUnit('bt-p', run.party[pIdx]);
+          renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
           await pauseableWait(750);
         }
       }
@@ -2818,6 +2895,7 @@
       document.getElementById('gym-ally-left').textContent = String(team.filter(m => m && m.hp > 0).length);
       document.getElementById('gym-enemy-left').textContent = String(gymTeam.filter(m => m && m.hp > 0).length);
       if (team[aIdx]) document.getElementById('gym-ally-card').innerHTML = gymUnitCardHTML(team[aIdx], owners[aIdx], true);
+      renderBenchStrip('gym-bench-party', team, aIdx, owners);
       if (gymTeam[eIdx]) document.getElementById('gym-enemy-card').innerHTML = gymUnitCardHTML(gymTeam[eIdx], '관장', false);
       document.getElementById('gym-live-stats').innerHTML = ownerOrder.map(o => {
         const s = statsByOwner[o] || { kills: 0, dmg: 0, evades: 0 };
@@ -3139,7 +3217,7 @@
 
     function gymUnitCardHTML(m, tagText, isAlly) {
       const pct = Math.max(0, Math.round((m.hp / m.maxHp) * 100));
-      const stTxt = m.status ? (m.status === 'burn' ? '화상' : m.status === 'par' ? '마비' : m.status === 'slp' ? '잠듦' : '맹독') : '';
+      const stTxt = m.status ? (STATUS_LABEL_KO[m.status] || m.status) : '';
       return `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -3154,7 +3232,7 @@
           <div class="w-24 h-24 shrink-0 flex items-center justify-center anim-float">${spriteHTML(m, isAlly)}</div>
           <div class="flex-1 space-y-1.5">
             <div class="flex justify-between text-[11px] font-mono">
-              <span class="text-amber-400 font-black">HP(3배)</span>
+              <span class="text-amber-400 font-black">HP(2배)</span>
               <span class="text-white font-bold">${m.hp}/${m.maxHp}</span>
             </div>
             <div class="h-3 bg-slate-700 rounded-full overflow-hidden">
@@ -3175,7 +3253,7 @@
 
       document.getElementById('mvp-title').textContent = won ? `🎉 ${leaderName} 격파! MVP: ${mvp}` : `아쉬운 패배... MVP: ${mvp}`;
       document.getElementById('mvp-subtitle').textContent = won
-        ? '1:1 승자 연전(HP 3배)을 뚫어냈습니다! (+10 BP 획득)'
+        ? '1:1 승자 연전(HP 2배)을 뚫어냈습니다! (+10 BP 획득)'
         : `${getDefeatBackFloor(gymFloorNum)}층(-2라운드)으로 내려가 재도전합니다.`;
 
       document.getElementById('mvp-cards').innerHTML = owners.map(owner => {
@@ -3244,8 +3322,8 @@
         : generateEnemyParty(floorNum, 6);
 
       // Apply 3x HP rule for epic long Gym Leader battles!
-      team.forEach(m => { m.maxHp = m.stats.hp * 3; m.hp = m.maxHp; m.status = null; m.sashUsed = false; resetPP(m); });
-      gymTeam.forEach(m => { m.maxHp = m.stats.hp * 3; m.hp = m.maxHp; m.status = null; m.sashUsed = false; resetPP(m); });
+      team.forEach(m => { m.maxHp = m.stats.hp * 2; m.hp = m.maxHp; m.status = null; m.sashUsed = false; resetPP(m); });
+      gymTeam.forEach(m => { m.maxHp = m.stats.hp * 2; m.hp = m.maxHp; m.status = null; m.sashUsed = false; resetPP(m); });
 
       const statsByOwner = {};
       ownerOrder.forEach(o => { statsByOwner[o] = { kills: 0, dmg: 0, evades: 0 }; });
@@ -3291,6 +3369,7 @@
         document.getElementById('gym-ally-left').textContent = String(team.filter(m => m.hp > 0).length);
         document.getElementById('gym-enemy-left').textContent = String(gymTeam.filter(m => m.hp > 0).length);
         if (aIdx >= 0) document.getElementById('gym-ally-card').innerHTML = gymUnitCardHTML(team[aIdx], owners[aIdx], true);
+        renderBenchStrip('gym-bench-party', team, aIdx, owners);
         if (eIdx >= 0) document.getElementById('gym-enemy-card').innerHTML = gymUnitCardHTML(gymTeam[eIdx], '관장', false);
         document.getElementById('gym-live-stats').innerHTML = ownerOrder.map(o => {
           const s = statsByOwner[o] || { kills: 0, dmg: 0, evades: 0 };
@@ -3305,7 +3384,7 @@
 
       renderGymRelay();
       setBanner('gym-banner-text', `⚡ ${leaderName}과의 1:1 릴레이 시작! (${owners[aIdx]}의 ${team[aIdx].name} 출격)`, 'text-violet-300');
-      gLog(`⚡ ${gymFloorNum}층 ${leaderName}과(와) 6vs6 랜덤 1:1 릴레이 시작! (HP 3배)`, 'text-violet-300 font-black');
+      gLog(`⚡ ${gymFloorNum}층 ${leaderName}과(와) 6vs6 랜덤 1:1 릴레이 시작! (HP 2배)`, 'text-violet-300 font-black');
       await pauseableWait(900);
 
       let gymTurns = 0;
@@ -3361,9 +3440,7 @@
               Object.entries(mv.boost).forEach(([k, v]) => att.boosts[k] = Math.min(6, att.boosts[k] + v));
               gLog(`  → ${att.name}의 능력치가 올랐다!`, 'text-sky-300');
             } else if (mv.inflict && !def.status && Math.random() * 100 < mv.acc) {
-              def.status = mv.inflict;
-              if (mv.inflict === 'slp') def.sleepTurns = 1 + Math.floor(Math.random() * 2);
-              gLog(`  → ${def.name} ${mv.inflict === 'burn' ? '화상' : mv.inflict === 'par' ? '마비' : mv.inflict === 'slp' ? '잠듦' : '맹독'}!`, 'text-amber-300');
+              applyStatusEffect(def, mv.inflict, gLog);
             } else {
               gLog(`  → 실패했다!`, 'text-slate-400');
             }
@@ -3407,7 +3484,7 @@
                 }
                 if (mv.effect && def.hp > 0 && !def.status) {
                   Object.entries(mv.effect).forEach(([st, ch]) => {
-                    if (Math.random() < ch) { def.status = st; gLog(`  → ${def.name} 상태이상!`, 'text-amber-300'); }
+                    if (Math.random() < ch) applyStatusEffect(def, st, gLog);
                   });
                 }
               }
@@ -3427,6 +3504,7 @@
             m.hp = Math.max(0, m.hp - d);
             gLog(`${m.name}은(는) ${m.status === 'burn' ? '화상' : '맹독'}으로 ${d} 피해!`, 'text-rose-300');
           }
+          tickStatusRecovery(m, gLog);
         }
         renderGymRelay();
 
