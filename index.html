@@ -3715,7 +3715,7 @@
       mp.latestLiveSnap = snapVal;
       const team = snapVal.team.map(hydrateMonFromMp);
       const gymTeam = snapVal.gymTeam.map(hydrateMonFromMp);
-      const owners = snapVal.owners || ['나', '나', '민수(AI)', '민수(AI)', '지훈(AI)', '지훈(AI)'];
+      const owners = snapVal.owners || ['나', '나', '나', '나', '나', '나'];
       const ownerOrder = snapVal.ownerOrder || [...new Set(owners)];
       const aIdx = typeof snapVal.aIdx === 'number' ? snapVal.aIdx : 0;
       const eIdx = typeof snapVal.eIdx === 'number' ? snapVal.eIdx : 0;
@@ -3801,7 +3801,7 @@
         updateGymMpWaitingUI(floor);
         if (mp.isHost && !mp.isRunningHostGym) {
           const playerIds = Object.keys(mp.players || {});
-          const allReady = playerIds.length > 0 && playerIds.every(pid => !!mpGymPicksCache[pid]);
+          const allReady = playerIds.length > 0 && playerIds.every(pid => mpGymPicksCache[pid] && (Array.isArray(mpGymPicksCache[pid].mons) ? mpGymPicksCache[pid].mons.length > 0 : Object.keys(mpGymPicksCache[pid].mons || {}).length > 0));
           if (allReady && mpGymPicksCache[mp.pid]) {
             startHostMpGymBattle(floor);
           }
@@ -3933,24 +3933,33 @@
       if (forceBtn) forceBtn.classList.add('hidden');
       const lv = run.lv;
 
-      // Build ally team from REAL connected players ONLY (zero AI teammates!)
+      // Build ally team from UNION of mp.players AND mpGymPicksCache so NO teammate's picks are EVER dropped!
       const team = [];
       const owners = [];
       const ownerPids = [];
       const ownerOrder = [];
-      const entries = Object.entries(mp.players || {}).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
-      const readyEntries = entries.filter(([pid]) => mpGymPicksCache[pid] && Array.isArray(mpGymPicksCache[pid].mons) && mpGymPicksCache[pid].mons.length > 0);
-      const perRealPlayer = Math.max(1, Math.ceil(6 / Math.max(1, readyEntries.length)));
-      for (const [pid, p] of readyEntries) {
+      const toArr = (v) => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+      const allPids = Array.from(new Set([...Object.keys(mp.players || {}), ...Object.keys(mpGymPicksCache || {})]));
+      const readyPids = allPids
+        .filter(pid => mpGymPicksCache[pid] && toArr(mpGymPicksCache[pid].mons).length > 0)
+        .sort((a, b) => ((mp.players[a]?.joinedAt || mpGymPicksCache[a]?.ts || 0) - (mp.players[b]?.joinedAt || mpGymPicksCache[b]?.ts || 0)));
+
+      // Fair round-robin split across ALL ready real players up to 6 slots (e.g. 2p => 3+3, 3p => 2+2+2!)
+      const perRealPlayer = Math.max(1, Math.ceil(6 / Math.max(1, readyPids.length)));
+      for (const pid of readyPids) {
         if (team.length >= 6) break;
         const pick = mpGymPicksCache[pid];
-        const label = p.nick || pick.nick || '플레이어';
+        const pInfo = (mp.players && mp.players[pid]) || {};
+        const label = pInfo.nick || pick.nick || (pid === mp.pid ? (mp.nick || '나') : '동료');
         if (!ownerOrder.includes(label)) ownerOrder.push(label);
-        for (const pm of pick.mons.slice(0, perRealPlayer)) {
+        const monsArr = toArr(pick.mons).filter(Boolean);
+        for (const pm of monsArr.slice(0, perRealPlayer)) {
           if (team.length >= 6) break;
-          team.push(hydrateMonFromMp(pm));
-          owners.push(label);
-          ownerPids.push(pid);
+          try {
+            team.push(hydrateMonFromMp(pm));
+            owners.push(label);
+            ownerPids.push(pid);
+          } catch (e) {}
         }
       }
       // If fewer than 6 mons (e.g. force-started before all 3 players picked), top up from host's OWN remaining party (NO AI!)
@@ -6120,7 +6129,7 @@
         allyTeams = payload.raiders.slice(0, 3).map(r => {
           const teamMons = (Array.isArray(r.party) ? r.party : []).slice(0, 2).map(pm => {
             try {
-              const d = typeof deserializeMonFromMp === 'function' ? deserializeMonFromMp(pm) : null;
+              const d = typeof hydrateMonFromMp === 'function' ? hydrateMonFromMp(pm) : null;
               return d ? cloneForRaid(d) : cloneForRaid(pm);
             } catch (e) {
               return cloneForRaid(pm);
