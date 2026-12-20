@@ -2217,17 +2217,40 @@
             renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
             await pauseableWait(620);
           }
-        } else if (!isManualMode && btStallTurns >= 8) {
-          const altIdx = pickBestMatchupIndex(run.party, enemyParty[eIdx], pIdx);
-          if (altIdx >= 0) {
+        } else if (btStallTurns >= 6) {
+          const pAlt = (!isManualMode || btStallTurns >= 8) ? pickBestMatchupIndex(run.party, enemyParty[eIdx], pIdx) : -1;
+          const eAlt = pickBestMatchupIndex(enemyParty, run.party[pIdx], eIdx);
+          const switchEnemy = eAlt >= 0 && (pAlt < 0 || Math.random() < 0.5);
+          if (switchEnemy) {
+            enemyParty[eIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            eIdx = eAlt;
+            btStallTurns = 0;
+            btLastPair = `${pIdx}-${eIdx}`;
+            setBanner('bt-banner-text', `⚡ 교착 상태! 상대가 ${enemyParty[eIdx].name}(으)로 교체!`, 'text-amber-300');
+            btLog(`서로 공방이 길어져 상대가 AI 판단으로 ${enemyParty[eIdx].name}(으)로 교체했다! (랭크업 초기화)`, 'text-amber-300 font-bold');
+            renderBattleUnit('bt-e', enemyParty[eIdx]); renderBenchStrip('bt-bench-enemy', enemyParty, eIdx);
+            await pauseableWait(620);
+          } else if (pAlt >= 0) {
             run.party[pIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-            pIdx = altIdx;
+            pIdx = pAlt;
             btStallTurns = 0;
             btLastPair = `${pIdx}-${eIdx}`;
             setBanner('bt-banner-text', `⚡ 교착 상태! ${run.party[pIdx].name}(으)로 교체!`, 'text-amber-300');
-            btLog(`서로 공방이 길어져 ${run.party[pIdx].name}(으)로 눈치껏 교체했다!`, 'text-amber-300 font-bold');
+            btLog(`서로 공방이 길어져 AI 판단으로 ${run.party[pIdx].name}(으)로 교체했다! (랭크업 초기화)`, 'text-amber-300 font-bold');
             renderBattleUnit('bt-p', run.party[pIdx]); renderBenchStrip('bt-bench-party', run.party, pIdx);
             await pauseableWait(620);
+          }
+        } else if (!hasEffectiveAttack(enemyParty[eIdx], run.party[pIdx])) {
+          const eEff = pickEffectiveIndex(enemyParty, run.party[pIdx], eIdx);
+          if (eEff >= 0) {
+            enemyParty[eIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            eIdx = eEff;
+            btStallTurns = 0;
+            btLastPair = `${pIdx}-${eIdx}`;
+            setBanner('bt-banner-text', `🔄 상대가 무효 상성 회피! ${enemyParty[eIdx].name} 출격!`, 'text-rose-300');
+            btLog(`상대 공격기가 무효라 ${enemyParty[eIdx].name}(으)로 교체했다!`, 'text-rose-300 font-bold');
+            renderBattleUnit('bt-e', enemyParty[eIdx]); renderBenchStrip('bt-bench-enemy', enemyParty, eIdx);
+            await pauseableWait(560);
           }
         }
         let p = run.party[pIdx];
@@ -2351,11 +2374,6 @@
 
         // End-of-turn status damage
         for (const m of [run.party[pIdx], enemyParty[eIdx]]) {
-          if (m.hp > 0 && m.item === 'leftovers' && m.hp < m.maxHp) {
-            const lh = Math.max(1, Math.round(m.maxHp / 16));
-            m.hp = Math.min(m.maxHp, m.hp + lh);
-            btLog(`${m.name}은(는) 먹다남은음식으로 HP ${lh} 회복!`, 'text-emerald-300');
-          }
           if (m.hp > 0 && (m.status === 'burn' || m.status === 'tox')) {
             const d = Math.max(1, Math.round(m.maxHp / 16));
             m.hp = Math.max(0, m.hp - d);
@@ -2844,7 +2862,6 @@
     }
 
     const BP_SHOP_ITEMS = [
-      { id: 'leftovers',    name: '먹다남은음식',   short: '음식',   cost: 50, desc: '매 턴 HP 1/16 회복',      type: 'hold' },
       { id: 'lifeorb',      name: '생명의구슬',     short: '생구',   cost: 50, desc: '공격 1.3배·반동 10%',     type: 'hold' },
       { id: 'sash',         name: '기합의띠',       short: '기띠',   cost: 50, desc: '풀피 1회 HP 1 버팀',      type: 'hold' },
       { id: 'scarf',        name: '구애스카프',     short: '스카프', cost: 50, desc: '스피드 1.5배 상승',       type: 'hold' },
@@ -3014,7 +3031,7 @@
         if (noItem && (save.bp || 0) >= 50) {
           save.bp -= 50;
           const matchTypeItem = BP_SHOP_ITEMS.find(x => x.type === 'hold' && x.boostType && noItem.types.includes(x.boostType));
-          const poolIds = ['leftovers', 'lifeorb', 'sash', 'scarf'];
+          const poolIds = ['lifeorb', 'sash', 'scarf'];
           const pickId = (matchTypeItem && Math.random() < 0.6) ? matchTypeItem.id : poolIds[Math.floor(Math.random() * poolIds.length)];
           addItemToBag(pickId);
           autoEquipBagItems();
@@ -4101,7 +4118,7 @@
       const aceLvBonus = Math.min(4, 1 + Math.floor(gymTier * 0.75));          // 32F+ 과도한 렙차 완화 (최대 +4)
       const bonusAll = gymTier <= 2 ? 0 : Math.min(10, 3 + (gymTier - 3) * 2); // 3트 목표: 8/16F:0, 24F:+3, 32F:+5, 40F:+7, 48F+:+10
       const totalItems = Math.min(4, Math.max(1, gymTier));                    // 도구 최대 4개 제한
-      const gymHpMult = Math.min(2.15, 1.9 + (gymTier - 1) * 0.05);            // HP 배율 완만화: 32F:2.05x, 40F:2.10x, 48F+:2.15x
+      const gymHpMult = 1.0;            // HP 배율 제거 (원래 종족 HP 그대로)
 
       const sortedByBst = pendingGymTeam
         .map((m, i) => ({ i, tot: monStatTotal(m) }))
@@ -4121,7 +4138,7 @@
 
       const assignGymItem = (pm) => {
         const typeMatch = BP_SHOP_ITEMS.find(x => x.type === 'hold' && x.boostType && pm.types.includes(x.boostType));
-        const pool = ['leftovers', 'lifeorb', 'sash', 'scarf'];
+        const pool = ['lifeorb', 'sash', 'scarf'];
         if (typeMatch) pool.push(typeMatch.id);
         pm.item = pool[Math.floor(Math.random() * pool.length)];
       };
@@ -4370,7 +4387,7 @@
       gymFloorNum = floorNum;
       const leaderName = pendingLeaderName || GYM_LEADERS[(Math.floor(floorNum / 8) - 1) % GYM_LEADERS.length];
       const gymTier = Math.max(1, Math.floor(floorNum / 8));
-      const gymHpMult = Math.min(2.15, 1.9 + (gymTier - 1) * 0.05);
+      const gymHpMult = 1.0;
       const gymTeam = pendingGymTeam.length === 6
         ? pendingGymTeam.map(m => {
             const c = createMon(m.id, m.lv, m.moves);
@@ -4385,11 +4402,17 @@
         : generateEnemyParty(floorNum, 6);
 
       // Player 2x HP, Gym Leader scales smoothly (2.0x -> 2.1x -> 2.2x ... cap 2.6x)
-      team.forEach(m => { m.maxHp = m.stats.hp * 2; m.hp = m.maxHp; m.status = null; m.sashUsed = false; resetPP(m); });
+      team.forEach(m => { m.maxHp = m.stats.hp; m.hp = m.maxHp; m.status = null; m.sashUsed = false; resetPP(m); });
       gymTeam.forEach(m => { m.maxHp = Math.round(m.stats.hp * gymHpMult); m.hp = m.maxHp; m.status = null; m.sashUsed = false; resetPP(m); });
 
       const statsByOwner = {};
       ownerOrder.forEach(o => { statsByOwner[o] = { kills: 0, dmg: 0, evades: 0 }; });
+
+      // 8F 회색시티 웅이 체육관: 6 vs 6 2:2 더블배틀로 진행!
+      if (floorNum === 8 && typeof runGymDoubleBattle8F === 'function') {
+        await runGymDoubleBattle8F(floorNum, leaderName, team, owners, ownerOrder, gymTeam, statsByOwner);
+        return;
+      }
       let mpLogSeq = 0;
       let lastBannerText = `⚡ ${leaderName}과의 1:1 릴레이 시작!`;
       let lastBannerCls = 'text-violet-300';
@@ -4476,15 +4499,39 @@
             renderGymRelay();
             await pauseableWait(560);
           }
-        } else if (!(isManualMode && (!mp.connected || mp.isHost)) && gymStallTurns >= 8) {
-          const altIdx = pickBestMatchupIndex(team, gymTeam[eIdx], aIdx);
-          if (altIdx >= 0) {
+        } else if (gymStallTurns >= 6) {
+          const canAutoPlayer = !(isManualMode && (!mp.connected || mp.isHost)) || gymStallTurns >= 8;
+          const pAlt = canAutoPlayer ? pickBestMatchupIndex(team, gymTeam[eIdx], aIdx) : -1;
+          const eAlt = pickBestMatchupIndex(gymTeam, team[aIdx], eIdx);
+          const switchEnemy = eAlt >= 0 && (pAlt < 0 || Math.random() < 0.5);
+          if (switchEnemy) {
+            gymTeam[eIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            eIdx = eAlt;
+            gymStallTurns = 0;
+            gymLastPair = `${aIdx}-${eIdx}`;
+            setBanner('gym-banner-text', `⚡ 교착 상태! 관장이 ${gymTeam[eIdx].name}(으)로 교체!`, 'text-amber-300');
+            gLog(`서로 공방이 길어져 관장이 AI 판단으로 ${gymTeam[eIdx].name}(으)로 교체했다! (랭크업 초기화)`, 'text-amber-300 font-bold');
+            renderGymRelay();
+            await pauseableWait(560);
+          } else if (pAlt >= 0) {
             team[aIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-            aIdx = altIdx;
+            aIdx = pAlt;
             gymStallTurns = 0;
             gymLastPair = `${aIdx}-${eIdx}`;
             setBanner('gym-banner-text', `⚡ 교착 상태! ${owners[aIdx]}의 ${team[aIdx].name} 교체!`, 'text-amber-300');
-            gLog(`서로 공방이 길어져 ${owners[aIdx]}의 ${team[aIdx].name}(으)로 눈치껏 교체했다!`, 'text-amber-300 font-bold');
+            gLog(`서로 공방이 길어져 AI 판단으로 ${owners[aIdx]}의 ${team[aIdx].name}(으)로 교체했다! (랭크업 초기화)`, 'text-amber-300 font-bold');
+            renderGymRelay();
+            await pauseableWait(560);
+          }
+        } else if (!hasEffectiveAttack(gymTeam[eIdx], team[aIdx])) {
+          const eEff = pickEffectiveIndex(gymTeam, team[aIdx], eIdx);
+          if (eEff >= 0) {
+            gymTeam[eIdx].boosts = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+            eIdx = eEff;
+            gymStallTurns = 0;
+            gymLastPair = `${aIdx}-${eIdx}`;
+            setBanner('gym-banner-text', `🔄 관장이 무효 상성 회피! ${gymTeam[eIdx].name} 출격!`, 'text-rose-300');
+            gLog(`관장 공격기가 무효라 ${gymTeam[eIdx].name}(으)로 교체했다!`, 'text-rose-300 font-bold');
             renderGymRelay();
             await pauseableWait(560);
           }
@@ -4642,11 +4689,8 @@
           await pauseableWait(460);
         }
 
-        // End-of-turn leftovers & burn/tox
+        // End-of-turn burn/tox
         for (const m of [team[aIdx], gymTeam[eIdx]]) {
-          if (m.hp > 0 && m.item === 'leftovers' && m.hp < m.maxHp) {
-            m.hp = Math.min(m.maxHp, m.hp + Math.max(1, Math.round(m.maxHp / 16)));
-          }
           if (m.hp > 0 && (m.status === 'burn' || m.status === 'tox')) {
             const d = Math.max(1, Math.round(m.maxHp / 16));
             m.hp = Math.max(0, m.hp - d);
@@ -5315,7 +5359,7 @@
         c.bonusStats = { ...m.bonusStats };
         c.stats = calcStats(c.id, c.lv, c.bonusStats);
       }
-      c.maxHp = c.stats.hp * 2;
+      c.maxHp = c.stats.hp;
       c.hp = c.maxHp;
       c.status = null;
       c.statusTurns = 0;
@@ -5742,8 +5786,8 @@
     <div class="w-full max-w-3xl rounded-2xl bg-slate-900 border-2 border-rose-500 shadow-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-black">최종 65층 · 2:2 더블 총력전 (12 vs 12)</span>
-          <h3 class="text-base font-black text-white mt-0.5">🔴 레드 &amp; 🟢 그린 최종 결전</h3>
+          <span id="f65-mode-badge" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-black">최종 65층 · 2:2 더블 총력전 (12 vs 12)</span>
+          <h3 id="f65-mode-title" class="text-base font-black text-white mt-0.5">🔴 레드 &amp; 🟢 그린 최종 결전</h3>
         </div>
         <button id="btn-f65-pause" type="button" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">포기 (57F로)</button>
       </div>
@@ -6354,11 +6398,6 @@
           }
         }
 
-        // Leftovers recovery
-        allyTeams.forEach(a => {
-          const m = a.team[a.idx];
-          if (m && m.hp > 0 && m.item === 'leftovers') m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp / 16));
-        });
         renderRaid();
         await wait(280);
       }
@@ -6423,7 +6462,7 @@
       { id: 6,   name: '리자몽',   lv: 70, item: 'charcoal',     moves: ['heatWave','flamethrower','airSlash','dragonClaw'] },
       { id: 3,   name: '이상해꽃', lv: 69, item: 'miracleSeed',  moves: ['energyBall','sludgeBomb','gigaDrain','sleepPowder'] },
       { id: 9,   name: '거북왕',   lv: 69, item: 'mysticWater',  moves: ['surf','iceBeam','focusBlast','ironDefense'] },
-      { id: 143, name: '잠만보',   lv: 70, item: 'leftovers',    moves: ['bodySlam','earthquake','icePunch','recover'] },
+      { id: 143, name: '잠만보',   lv: 70, item: 'silkScarf',    moves: ['bodySlam','earthquake','icePunch','recover'] },
       { id: 131, name: '라프라스', lv: 69, item: 'neverMeltIce', moves: ['surf','blizzard','thunderbolt','amnesia'] },
     ];
     const GREEN_FINAL_TEAM = [
@@ -6461,7 +6500,7 @@
       m.isAce = !!def.isAce;
       m.bonusStats = { hp: 8, atk: 8, def: 8, spa: 8, spd: 8, spe: 8 };
       m.stats = calcStats(m.id, m.lv, m.bonusStats);
-      m.maxHp = Math.round(m.stats.hp * 1.85);
+      m.maxHp = m.stats.hp;
       m.hp = m.maxHp;
       m.sashUsed = false; m.status = null;
       resetPP(m);
@@ -6496,7 +6535,241 @@
       }
     }
 
+    let f65CustomDoneCb = null;
+    let f65CustomPauseCb = null;
+
+    async function runGymDoubleBattle8F(floorNum, leaderName, team, owners, ownerOrder, gymTeam, statsByOwner) {
+      f65Abort = false; f65Won = false;
+      const modal = document.getElementById('modal-final-65');
+      const resBox = document.getElementById('f65-result');
+      const badgeEl = document.getElementById('f65-mode-badge');
+      const titleEl = document.getElementById('f65-mode-title');
+      const pauseBtn = document.getElementById('btn-f65-pause');
+      const doneBtn = document.getElementById('btn-f65-done');
+      if (badgeEl) badgeEl.textContent = '8층 회색시티 · 2:2 더블배틀 (6 vs 6)';
+      if (titleEl) titleEl.textContent = `🪨 관장 ${leaderName} — 2:2 더블 체육관전`;
+      if (pauseBtn) pauseBtn.textContent = '나가기';
+      if (doneBtn) doneBtn.textContent = '결과 확인';
+      document.getElementById('f65-log').innerHTML = '';
+      resBox.classList.add('hidden');
+      document.getElementById('f65-a3-wrap')?.classList.add('hidden');
+      document.getElementById('f65-b3-wrap')?.classList.add('hidden');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+
+      // Attach owner label cleanly
+      team.forEach((m, i) => { m.owner = owners[i] || '나'; m.boosts = m.boosts || { atk:0, def:0, spa:0, spd:0, spe:0 }; });
+      gymTeam.forEach(m => { m.owner = leaderName; m.boosts = m.boosts || { atk:0, def:0, spa:0, spd:0, spe:0 }; });
+
+      // Split 6 vs 6 into two 3-mon relay lanes (simultaneous 2 vs 2 on field!)
+      const allyTeams = [
+        team.filter((_, i) => i % 2 === 0),
+        team.filter((_, i) => i % 2 === 1),
+      ].filter(t => t.length > 0);
+      const bossTeams = [
+        gymTeam.filter((_, i) => i % 2 === 0),
+        gymTeam.filter((_, i) => i % 2 === 1),
+      ].filter(t => t.length > 0);
+
+      const allyIdx = allyTeams.map(() => 0);
+      const bossIdx = bossTeams.map(() => 0);
+      const totalAlly = allyTeams.reduce((s, t) => s + t.length, 0);
+      const totalBoss = bossTeams.reduce((s, t) => s + t.length, 0);
+
+      const updateSlot = (prefix, m, isRight) => {
+        if (!m) return;
+        const sp = document.getElementById(`${prefix}-sprite`);
+        const nm = document.getElementById(`${prefix}-name`);
+        const it = document.getElementById(`${prefix}-item`);
+        if (sp) sp.innerHTML = spriteHTML(m);
+        if (nm) nm.textContent = `${m.isAce ? '👑 ' : ''}${m.name} Lv.${m.lv}`;
+        if (it) {
+          const io = m.item ? getItemObj(m.item) : null;
+          it.textContent = io ? io.short || io.name : '';
+        }
+        setBar(`${prefix}-hp`, `${prefix}-hptxt`, m.hp, m.maxHp, isRight ? 'bg-rose-400' : 'bg-emerald-400');
+      };
+
+      const renderDouble = () => {
+        const leftAlive = allyTeams.reduce((s, t) => s + t.filter(x => x.hp > 0).length, 0);
+        const rightAlive = bossTeams.reduce((s, t) => s + t.filter(x => x.hp > 0).length, 0);
+        document.getElementById('f65-left-alive').textContent = `${leftAlive}/${totalAlly}`;
+        document.getElementById('f65-right-alive').textContent = `${rightAlive}/${totalBoss}`;
+        allyTeams.forEach((t, i) => {
+          const cur = allyIdx[i] >= 0 ? t[allyIdx[i]] : null;
+          const oEl = document.getElementById(`f65-a${i+1}-owner`);
+          if (oEl) oEl.textContent = cur ? `${cur.owner} (${i+1}열)` : `우리 팀 ${i+1}열`;
+          if (cur) updateSlot(`f65-a${i+1}`, cur, false);
+        });
+        bossTeams.forEach((t, i) => {
+          const cur = bossIdx[i] >= 0 ? t[bossIdx[i]] : null;
+          const oEl = document.getElementById(`f65-b${i+1}-owner`);
+          if (oEl) oEl.textContent = `${leaderName} (${i+1}열)`;
+          if (cur) updateSlot(`f65-b${i+1}`, cur, true);
+        });
+      };
+
+      const dLog = (html) => {
+        const el = document.getElementById('f65-log');
+        const row = document.createElement('div');
+        row.innerHTML = html;
+        el.appendChild(row);
+        el.scrollTop = el.scrollHeight;
+      };
+      const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+      const finishToMvp = (won) => {
+        if (won) {
+          sfxWin();
+          save.gymWins += 1;
+          if (floorNum > save.bestFloor) save.bestFloor = floorNum;
+          persist();
+          showGymMvpModal(true, leaderName, statsByOwner, async () => {
+            cleanupGymListeners();
+            run.floor = floorNum;
+            run.lastEnemyParty = gymTeam.map(m => createMon(m.id, m.lv, m.moves));
+            await handleFloorVictory(floorNum);
+          }, ownerOrder);
+        } else {
+          const backFloor = getDefeatBackFloor(floorNum);
+          showGymMvpModal(false, leaderName, statsByOwner, () => {
+            cleanupGymListeners();
+            playStairClimb(backFloor, () => startFloorBattle(backFloor));
+          }, ownerOrder);
+        }
+      };
+
+      f65CustomPauseCb = () => {
+        f65Abort = true;
+        cleanupGymListeners();
+        openGymPrep(floorNum);
+      };
+      f65CustomDoneCb = () => {
+        finishToMvp(f65Won);
+      };
+
+      const doHit = (att, def, mv, multSpread = 1.0) => {
+        if (!att || !def || att.hp <= 0 || def.hp <= 0) return;
+        const acc = mv.acc != null ? mv.acc : 100;
+        if (Math.random() * 100 >= acc) {
+          dLog(`<span class="text-slate-400">  → [${def.owner}] ${def.name}에게 빗나갔다!</span>`);
+          return;
+        }
+        const res = calcDamage(att, def, mv._key || 'tackle', multSpread);
+        if (res.eff === 0) {
+          dLog(`<span class="text-slate-400">  → ${def.name}에겐 효과가 없다!</span>`);
+          return;
+        }
+        let dmg = res.dmg;
+        if (def.item === 'sash' && !def.sashUsed && def.hp === def.maxHp && dmg >= def.hp) {
+          dmg = def.hp - 1; def.sashUsed = true;
+          dLog(`<span class="text-amber-300">  ✨ ${def.name}는 기합의띠로 버텼다!</span>`);
+        }
+        def.hp = Math.max(0, def.hp - dmg);
+        if (statsByOwner[att.owner]) {
+          statsByOwner[att.owner].dmg += dmg;
+          if (def.hp <= 0) statsByOwner[att.owner].kills += 1;
+        }
+        const eTxt = res.eff >= 2 ? ' <span class="text-amber-300">굉장!</span>' : '';
+        dLog(`  → [${def.owner}] ${def.name} <span class="text-rose-300">-${dmg}</span>${eTxt}${res.crit ? ' <span class="text-yellow-300">급소!</span>' : ''}`);
+        if (att.item === 'lifeorb' && att.hp > 0) att.hp = Math.max(1, att.hp - Math.round(att.maxHp * 0.1));
+      };
+
+      const actDouble = (att, foes) => {
+        if (!att || att.hp <= 0) return;
+        const livingFoes = foes.filter(x => x && x.hp > 0);
+        if (!livingFoes.length) return;
+        const mainTgt = livingFoes[Math.floor(Math.random() * livingFoes.length)];
+        const mk = chooseAIMove(att, mainTgt);
+        const mv = Object.assign({ _key: mk }, MOVES[mk] || MOVES.struggle);
+        ensurePP(att);
+        if (att.pp[mk] > 0) att.pp[mk]--;
+        if (!mv.pwr || mv.cat === 'status') {
+          if (mv.heal) {
+            const h = Math.max(1, Math.round(att.maxHp * mv.heal));
+            att.hp = Math.min(att.maxHp, att.hp + h);
+            dLog(`<span class="text-emerald-300">[${att.owner}] ${att.name}의 ${mv.name}! HP +${h}</span>`);
+          } else if (mv.boost) {
+            Object.entries(mv.boost).forEach(([k, v]) => {
+              att.boosts[k] = Math.max(-6, Math.min(6, (att.boosts[k] || 0) + v));
+            });
+            dLog(`<span class="text-sky-300">[${att.owner}] ${att.name}의 ${mv.name}! 능력치 상승!</span>`);
+          } else {
+            dLog(`<span class="text-sky-300">[${att.owner}] ${att.name}의 ${mv.name}!</span>`);
+          }
+          return;
+        }
+        const isSpread = DOUBLE_SPREAD_MOVES.has(mk);
+        if (isSpread && livingFoes.length > 1) {
+          dLog(`<span class="text-amber-200 font-bold">🌊 [${att.owner}] ${att.name}의 광역 ${mv.name}!</span>`);
+          livingFoes.forEach(t => doHit(att, t, mv, 0.75));
+        } else {
+          dLog(`<b>[${att.owner}] ${att.name}</b>의 <b>${mv.name}</b>!`);
+          doHit(att, mainTgt, mv, 1.0);
+        }
+      };
+
+      renderDouble();
+      document.getElementById('f65-banner').textContent = `🪨 8층 회색시티! ${leaderName}과의 2:2 더블배틀 (6 vs 6) 시작!`;
+      dLog(`<span class="text-amber-300 font-bold">⚡ 우리 팀 6마리(2열 릴레이) vs 관장 ${leaderName} 6마리(2열 릴레이)!</span>`);
+      await wait(650);
+
+      let turn = 0;
+      let lastSig = '';
+      let stall = 0;
+      while (!f65Abort && turn < 220) {
+        allyTeams.forEach((t, i) => { if (allyIdx[i] !== -1 && t[allyIdx[i]]?.hp <= 0) allyIdx[i] = t.findIndex(x => x.hp > 0); });
+        bossTeams.forEach((t, i) => { if (bossIdx[i] !== -1 && t[bossIdx[i]]?.hp <= 0) bossIdx[i] = t.findIndex(x => x.hp > 0); });
+        const activeAllies = allyTeams.map((t, i) => allyIdx[i] !== -1 ? t[allyIdx[i]] : null).filter(Boolean);
+        const activeBosses = bossTeams.map((t, i) => bossIdx[i] !== -1 ? t[bossIdx[i]] : null).filter(Boolean);
+        if (!activeAllies.length || !activeBosses.length) break;
+
+        turn++;
+        const sig = `${allyIdx.join(',')}|${bossIdx.join(',')}`;
+        if (sig === lastSig) stall++; else { lastSig = sig; stall = 0; }
+        if (stall >= 6) {
+          // Reset boosts to break defense-stacking stalemates in 2:2!
+          activeAllies.forEach(m => { m.boosts = { atk:0, def:0, spa:0, spd:0, spe:0 }; });
+          activeBosses.forEach(m => { m.boosts = { atk:0, def:0, spa:0, spd:0, spe:0 }; });
+          stall = 0;
+          dLog(`<span class="text-amber-300 font-bold">⚡ 교착 상태 감지! 양측 필드 포켓몬의 랭크업이 초기화되었습니다!</span>`);
+        }
+
+        const fighters = [
+          ...activeAllies.map(m => ({ m, foes: activeBosses })),
+          ...activeBosses.map(m => ({ m, foes: activeAllies })),
+        ];
+        fighters.sort((a, b) => (b.m.stats.spe * (b.m.item === 'scarf' ? 1.5 : 1)) - (a.m.stats.spe * (a.m.item === 'scarf' ? 1.5 : 1)));
+
+        for (const f of fighters) {
+          if (f65Abort || f.m.hp <= 0) continue;
+          actDouble(f.m, f.foes);
+        }
+        renderDouble();
+        await wait(450);
+      }
+      if (f65Abort) return;
+
+      const leftAlive = allyTeams.reduce((s, t) => s + t.filter(x => x.hp > 0).length, 0);
+      f65Won = leftAlive > 0;
+      const msg = f65Won
+        ? `🎉 ${leaderName} 2:2 더블배틀 승리! (${leftAlive}/${totalAlly} 생존)`
+        : `💥 ${leaderName} 2:2 더블배틀 패배... 재도전해보세요!`;
+      document.getElementById('f65-banner').textContent = msg;
+      document.getElementById('f65-result-text').textContent = msg;
+      resBox.classList.remove('hidden');
+    }
+
     async function openRedGreenFinal() {
+      f65CustomDoneCb = null;
+      f65CustomPauseCb = null;
+      const bEl = document.getElementById('f65-mode-badge');
+      const tEl = document.getElementById('f65-mode-title');
+      const pBtn = document.getElementById('btn-f65-pause');
+      const dBtn = document.getElementById('btn-f65-done');
+      if (bEl) bEl.textContent = '최종 65층 · 2:2 더블 총력전 (12 vs 12)';
+      if (tEl) tEl.textContent = '🔴 레드 & 🟢 그린 최종 결전';
+      if (pBtn) pBtn.textContent = '포기 (57F로)';
+      if (dBtn) dBtn.textContent = '확인';
       f65Abort = false; f65Won = false;
       const modal = document.getElementById('modal-final-65');
       const resBox = document.getElementById('f65-result');
@@ -6508,7 +6781,7 @@
         const c = createMon(m.id, m.lv, [...m.moves]);
         c.item = m.item || null; c.owner = owner;
         if (m.bonusStats) { c.bonusStats = { ...m.bonusStats }; c.stats = calcStats(c.id, c.lv, c.bonusStats); }
-        c.maxHp = c.stats.hp * 2; c.hp = c.maxHp; c.sashUsed = false; c.status = null;
+        c.maxHp = c.stats.hp; c.hp = c.maxHp; c.sashUsed = false; c.status = null;
         resetPP(c);
         return c;
       };
@@ -6667,9 +6940,6 @@
           if (f65Abort || f.m.hp <= 0) continue;
           actMulti(f.m, f.partners, f.foes);
         }
-        fighters.forEach(f => {
-          if (f.m.hp > 0 && f.m.item === 'leftovers') f.m.hp = Math.min(f.m.maxHp, f.m.hp + Math.round(f.m.maxHp / 16));
-        });
         renderF65();
         await wait(420);
       }
@@ -6698,12 +6968,14 @@
         f65Abort = true;
         document.getElementById('modal-final-65').classList.add('hidden');
         document.getElementById('modal-final-65').classList.remove('flex');
+        if (f65CustomPauseCb) { const cb = f65CustomPauseCb; f65CustomPauseCb = null; f65CustomDoneCb = null; cb(); return; }
         run.floor = 57;
         playStairClimb(57, () => startFloorBattle(57));
       });
       document.getElementById('btn-f65-done')?.addEventListener('click', () => {
         document.getElementById('modal-final-65').classList.add('hidden');
         document.getElementById('modal-final-65').classList.remove('flex');
+        if (f65CustomDoneCb) { const cb = f65CustomDoneCb; f65CustomDoneCb = null; f65CustomPauseCb = null; cb(); return; }
         if (f65Won) {
           run.best = Math.max(run.best || 0, 65);
           if (typeof saveCloudAccount === 'function') try { saveCloudAccount(true); } catch (e) {}
