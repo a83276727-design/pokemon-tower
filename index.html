@@ -2768,6 +2768,8 @@
             save.bp -= TM_COST;
             mon.moves.push(learnedKey);
             ensurePP(mon);
+            mon.maxPp[learnedKey] = getMoveMaxPP(learnedKey);
+            mon.pp[learnedKey] = mon.maxPp[learnedKey];
             sfxWin();
             msgText = `✅ ${mon.name}이(가) [${newMvName}] 기술을 습득했습니다! (-${TM_COST} BP)`;
           } else {
@@ -2775,6 +2777,8 @@
             if (res && res.learned) {
               save.bp -= TM_COST;
               ensurePP(mon);
+              mon.maxPp[learnedKey] = getMoveMaxPP(learnedKey);
+              mon.pp[learnedKey] = mon.maxPp[learnedKey];
               sfxWin();
               const oldName = (MOVES[res.forgottenKey] && MOVES[res.forgottenKey].name) || res.forgottenKey;
               msgText = `✅ ${mon.name}: [${oldName}] 빼고 → [${newMvName}] 습득 완료! (-${TM_COST} BP)`;
@@ -2787,7 +2791,18 @@
           if (shopMsgEl && msgText) shopMsgEl.textContent = msgText;
           const tmMsgEl = document.getElementById('tm-msg');
           if (tmMsgEl && msgText) tmMsgEl.textContent = msgText;
+          // Show floating toast visible on ANY screen (battle/scout/gym-prep)!
+          if (msgText) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl bg-slate-950/95 border-2 border-emerald-400 text-emerald-200 text-xs sm:text-sm font-black shadow-2xl pointer-events-none';
+            toast.textContent = msgText;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+          }
           if (!document.getElementById('screen-scout').classList.contains('hidden')) renderScoutScreen();
+          if (!document.getElementById('screen-battle').classList.contains('hidden') && typeof renderUnitCard === 'function' && run && run.party && run.party[run.activeIdx]) {
+            try { renderUnitCard('p', run.party[run.activeIdx]); } catch (e) {}
+          }
           if (authUser) saveGameToCloud(true);
         });
         pGrid.appendChild(b);
@@ -3768,7 +3783,7 @@
           pendingLeaderName = val.leaderName || pendingLeaderName;
           pendingGymTeam = val.team.map(hydrateMonFromMp);
           const _gFloor = Number(gymFloorNum || (run && run.floor) || 8);
-          const _gTier = Math.max(1, Math.floor(_gFloor / 8)); const _gHpM = Math.min(2.6, 2.0 + (_gTier - 1) * 0.1).toFixed(1); const _gBonus = _gTier <= 1 ? 0 : Math.min(18, (_gTier - 1) * 4); document.getElementById('gym-prep-leader-name').textContent = `${pendingLeaderName} (난이도 Lv.${_gTier}${_gBonus ? ' · 전능력 +' + _gBonus : ''} · HP ${_gHpM}x)`;
+          const _gTier = Math.max(1, Math.floor(_gFloor / 8)); const _gHpM = Math.min(2.15, 1.9 + (_gTier - 1) * 0.05).toFixed(2); const _gBonus = _gTier <= 2 ? 0 : Math.min(10, 3 + (_gTier - 3) * 2); document.getElementById('gym-prep-leader-name').textContent = `${pendingLeaderName} (난이도 Lv.${_gTier}${_gBonus ? ' · 전능력 +' + _gBonus : ''} · HP ${_gHpM}x)`;
           document.getElementById('gym-enemy-preview').innerHTML = pendingGymTeam.map(m => `
             <div class="rounded-lg p-2 bg-slate-900 border border-rose-500/40 text-center">
               <div class="w-11 h-11 mx-auto">${spriteHTML(m)}</div>
@@ -3898,15 +3913,16 @@
       }).catch(() => {});
       updateGymMpWaitingUI(gymFloorNum);
 
-      // Safety for Full Auto + Host: never freeze forever if a teammate is AFK/stale
-      if (isFullAuto && mp.isHost && !mp.isRunningHostGym) {
+      // Only auto-start immediately when truly ALONE in the room (realCnt === 1).
+      // In a 2-3p room, WAIT until ALL players are ready (manual force-start / 재개복구 handles AFK)!
+      if (mp.isHost && !mp.isRunningHostGym && realCnt === 1) {
         const floorSnap = gymFloorNum;
         setTimeout(() => {
           const sec = document.getElementById('screen-gym-prep');
-          if (isFullAuto && mp.isHost && !mp.isRunningHostGym && sec && !sec.classList.contains('hidden') && gymFloorNum === floorSnap) {
+          if (mp.isHost && !mp.isRunningHostGym && sec && !sec.classList.contains('hidden') && gymFloorNum === floorSnap) {
             startHostMpGymBattle(floorSnap);
           }
-        }, realCnt === 1 ? 400 : 4000);
+        }, 400);
       }
     }
 
@@ -3924,7 +3940,7 @@
       const ownerOrder = [];
       const entries = Object.entries(mp.players || {}).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
       const readyEntries = entries.filter(([pid]) => mpGymPicksCache[pid] && Array.isArray(mpGymPicksCache[pid].mons) && mpGymPicksCache[pid].mons.length > 0);
-      const perRealPlayer = Math.max(1, Math.floor(6 / Math.max(1, readyEntries.length)));
+      const perRealPlayer = Math.max(1, Math.ceil(6 / Math.max(1, readyEntries.length)));
       for (const [pid, p] of readyEntries) {
         if (team.length >= 6) break;
         const pick = mpGymPicksCache[pid];
@@ -3937,11 +3953,14 @@
           ownerPids.push(pid);
         }
       }
-      // Fallback: if somehow no pick synced yet, use host's OWN party (still zero AI!)
-      if (team.length === 0 && run && Array.isArray(run.party)) {
+      // If fewer than 6 mons (e.g. force-started before all 3 players picked), top up from host's OWN remaining party (NO AI!)
+      if (team.length < 6 && run && Array.isArray(run.party)) {
         const myLabel = mp.nick || getMyNick() || '나';
-        ownerOrder.push(myLabel);
-        for (const m of run.party.slice(0, 6)) {
+        if (!ownerOrder.includes(myLabel)) ownerOrder.push(myLabel);
+        const alreadyIds = new Set(team.filter((_, idx) => ownerPids[idx] === (mp.pid || 'HOST')).map(m => m.id));
+        for (const m of run.party) {
+          if (team.length >= 6) break;
+          if (alreadyIds.has(m.id)) continue;
           const clone = createMon(m.id, lv, m.moves);
           clone.item = m.item || null;
           clone.bonusStats = { ...(m.bonusStats || {}) };
@@ -3949,6 +3968,7 @@
           team.push(clone);
           owners.push(myLabel);
           ownerPids.push(mp.pid || 'HOST');
+          alreadyIds.add(m.id);
         }
       }
 
@@ -4016,11 +4036,11 @@
       pendingLeaderName = GYM_LEADERS[(gymTier - 1) % GYM_LEADERS.length];
       pendingGymTeam = generateEnemyParty(floor, 6);
       // Progressive difficulty scaling per Gym tier (challenging yet winnable!)
-      const aceCount = gymTier >= 3 ? 3 : 2;
-      const aceLvBonus = Math.min(6, 1 + gymTier);           // 8F:+2, 16F:+3, 24F:+4, 32F:+5, 40F+:+6
-      const bonusAll = gymTier <= 1 ? 0 : Math.min(18, (gymTier - 1) * 4); // 8F:0, 16F:+4, 24F:+8, 32F:+12...
-      const totalItems = Math.min(6, gymTier === 1 ? 2 : gymTier + 1);     // 8F:2, 16F:3, 24F:4, 32F:5, 40F+:6
-      const gymHpMult = Math.min(2.6, 2.0 + (gymTier - 1) * 0.1);          // 8F:2.0x, 16F:2.1x, 24F:2.2x...
+      const aceCount = gymTier >= 6 ? 3 : 2;                                   // 48F부터 에이스 3마리
+      const aceLvBonus = Math.min(4, 1 + Math.floor(gymTier * 0.75));          // 32F+ 과도한 렙차 완화 (최대 +4)
+      const bonusAll = gymTier <= 2 ? 0 : Math.min(10, 3 + (gymTier - 3) * 2); // 3트 목표: 8/16F:0, 24F:+3, 32F:+5, 40F:+7, 48F+:+10
+      const totalItems = Math.min(4, Math.max(1, gymTier));                    // 도구 최대 4개 제한
+      const gymHpMult = Math.min(2.15, 1.9 + (gymTier - 1) * 0.05);            // HP 배율 완만화: 32F:2.05x, 40F:2.10x, 48F+:2.15x
 
       const sortedByBst = pendingGymTeam
         .map((m, i) => ({ i, tot: monStatTotal(m) }))
@@ -4060,7 +4080,7 @@
       const needInit = Math.min(getGymPicksRequired(), run.party.length);
       document.getElementById('gym-prep-title').textContent = needInit >= 6 ? `${floor}층 체육관 관장전 · 내 포켓몬 ${needInit}마리 전부 출전 (6:6)!` : `${floor}층 체육관 관장전 · 카운터 ${needInit}마리를 고르세요! (총 6:6)`;
       if (needInit >= run.party.length) gymPicks = run.party.map((_, i) => i);
-      const _gTier = Math.max(1, Math.floor(floor / 8)); const _gHpM = Math.min(2.6, 2.0 + (_gTier - 1) * 0.1).toFixed(1); const _gBonus = _gTier <= 1 ? 0 : Math.min(18, (_gTier - 1) * 4); document.getElementById('gym-prep-leader-name').textContent = `${pendingLeaderName} (난이도 Lv.${_gTier}${_gBonus ? ' · 전능력 +' + _gBonus : ''} · HP ${_gHpM}x)`;
+      const _gTier = Math.max(1, Math.floor(floor / 8)); const _gHpM = Math.min(2.15, 1.9 + (_gTier - 1) * 0.05).toFixed(2); const _gBonus = _gTier <= 2 ? 0 : Math.min(10, 3 + (_gTier - 3) * 2); document.getElementById('gym-prep-leader-name').textContent = `${pendingLeaderName} (난이도 Lv.${_gTier}${_gBonus ? ' · 전능력 +' + _gBonus : ''} · HP ${_gHpM}x)`;
       document.getElementById('gym-enemy-preview').innerHTML = pendingGymTeam.map(m => {
         const itObj = m.item ? getItemObj(m.item) : null;
         return `
@@ -4289,7 +4309,7 @@
       gymFloorNum = floorNum;
       const leaderName = pendingLeaderName || GYM_LEADERS[(Math.floor(floorNum / 8) - 1) % GYM_LEADERS.length];
       const gymTier = Math.max(1, Math.floor(floorNum / 8));
-      const gymHpMult = Math.min(2.6, 2.0 + (gymTier - 1) * 0.1);
+      const gymHpMult = Math.min(2.15, 1.9 + (gymTier - 1) * 0.05);
       const gymTeam = pendingGymTeam.length === 6
         ? pendingGymTeam.map(m => {
             const c = createMon(m.id, m.lv, m.moves);
@@ -6360,9 +6380,9 @@
       m.item = def.item;
       m.owner = owner;
       m.isAce = !!def.isAce;
-      m.bonusStats = { hp: 14, atk: 14, def: 14, spa: 14, spd: 14, spe: 14 };
+      m.bonusStats = { hp: 8, atk: 8, def: 8, spa: 8, spd: 8, spe: 8 };
       m.stats = calcStats(m.id, m.lv, m.bonusStats);
-      m.maxHp = Math.round(m.stats.hp * 2.0);
+      m.maxHp = Math.round(m.stats.hp * 1.85);
       m.hp = m.maxHp;
       m.sashUsed = false; m.status = null;
       resetPP(m);
