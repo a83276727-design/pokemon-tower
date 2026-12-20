@@ -1403,7 +1403,8 @@
 
     // ===================== HELPERS =====================
     function calcStats(dexId, lv, bonus = null) {
-      const b = DEX[dexId].base;
+      const d = DEX[dexId];
+      const b = (d && Array.isArray(d.base)) ? d.base : [90, 90, 90, 90, 90, 90];
       const bn = bonus || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
       return {
         hp:  Math.floor((2 * b[0] * lv) / 100) + lv + 10 + (bn.hp || 0),
@@ -2448,6 +2449,17 @@
       });
     }
 
+    function isMoveLocked(mon, mvKey) {
+      return Boolean(mon && Array.isArray(mon.lockedMoves) && mon.lockedMoves.includes(mvKey));
+    }
+    function setMoveLocked(mon, mvKey, locked) {
+      if (!mon || !mvKey) return;
+      if (!Array.isArray(mon.lockedMoves)) mon.lockedMoves = [];
+      const has = mon.lockedMoves.includes(mvKey);
+      if (locked && !has) mon.lockedMoves.push(mvKey);
+      if (!locked && has) mon.lockedMoves = mon.lockedMoves.filter(k => k !== mvKey);
+    }
+
     function promptMoveLearn(mon, newMvKey, forceManual = false) {
       return new Promise(resolve => {
         const modal = document.getElementById('modal-move');
@@ -2461,16 +2473,25 @@
         mon.moves.forEach((oldKey, i) => {
           const oldMv = MOVES[oldKey];
           if (!oldMv) return;
+          const locked = isMoveLocked(mon, oldKey);
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = 'text-left rounded-xl p-2.5 bg-slate-800 hover:bg-rose-900/50 border border-slate-600 hover:border-rose-400 text-xs font-bold text-white flex justify-between items-center gap-2';
-          b.innerHTML = `<span>➖ 빼기: ${oldMv.name} (${TYPE_META[oldMv.type].ko} · ${moveCatKo(oldMv)} · ${oldMv.pwr || '보조'})</span><span class="text-rose-300 shrink-0 text-[10px]">[${oldMv.name}] 빼고 [${mv.name}] 넣기</span>`;
-          b.addEventListener('click', () => {
-            sfxClick();
-            mon.moves[i] = newMvKey;
-            modal.classList.add('hidden');
-            resolve({ learned: true, forgottenKey: oldKey, newKey: newMvKey });
-          });
+          if (locked) {
+            b.disabled = true;
+            b.title = '스카우트 화면에서 🔒 잠금을 해제해야 교체할 수 있습니다.';
+            b.className = 'text-left rounded-xl p-2.5 bg-emerald-950/40 border border-emerald-500/50 text-xs font-bold text-emerald-200/80 flex justify-between items-center gap-2 opacity-75 cursor-not-allowed';
+            b.innerHTML = `<span>🔒 ${oldMv.name} (${TYPE_META[oldMv.type].ko} · ${moveCatKo(oldMv)} · ${oldMv.pwr || '보조'})</span><span class="text-emerald-300 shrink-0 text-[10px]">고정됨 (교체 불가)</span>`;
+          } else {
+            b.className = 'text-left rounded-xl p-2.5 bg-slate-800 hover:bg-rose-900/50 border border-slate-600 hover:border-rose-400 text-xs font-bold text-white flex justify-between items-center gap-2';
+            b.innerHTML = `<span>➖ 빼기: ${oldMv.name} (${TYPE_META[oldMv.type].ko} · ${moveCatKo(oldMv)} · ${oldMv.pwr || '보조'})</span><span class="text-rose-300 shrink-0 text-[10px]">[${oldMv.name}] 빼고 [${mv.name}] 넣기</span>`;
+            b.addEventListener('click', () => {
+              sfxClick();
+              setMoveLocked(mon, oldKey, false);
+              mon.moves[i] = newMvKey;
+              modal.classList.add('hidden');
+              resolve({ learned: true, forgottenKey: oldKey, newKey: newMvKey });
+            });
+          }
           list.appendChild(b);
         });
         const skip = document.getElementById('btn-skip-move');
@@ -2486,13 +2507,22 @@
             if (modal.classList.contains('hidden')) return;
             let chosenOld = null;
             if (mv.cat === 'status') {
-              const stIdx = mon.moves.findIndex(ok => MOVES[ok] && MOVES[ok].cat === 'status');
+              const stIdx = mon.moves.findIndex(ok => MOVES[ok] && MOVES[ok].cat === 'status' && !isMoveLocked(mon, ok));
               if (stIdx >= 0) { chosenOld = mon.moves[stIdx]; mon.moves[stIdx] = newMvKey; }
-              else { chosenOld = mon.moves[mon.moves.length - 1]; mon.moves[mon.moves.length - 1] = newMvKey; }
+              else {
+                for (let oi = mon.moves.length - 1; oi >= 0; oi--) {
+                  if (!isMoveLocked(mon, mon.moves[oi])) {
+                    chosenOld = mon.moves[oi];
+                    mon.moves[oi] = newMvKey;
+                    break;
+                  }
+                }
+              }
             } else {
               const newScore = (mv.pwr || 55) * (mon.types.includes(mv.type) ? 1.5 : 1);
               let worstIdx = -1, worstScore = 9999;
               mon.moves.forEach((ok, oi) => {
+                if (isMoveLocked(mon, ok)) return;
                 const om = MOVES[ok];
                 if (!om || om.cat === 'status') return;
                 const sc = om.pwr * (mon.types.includes(om.type) ? 1.5 : 1);
@@ -2515,9 +2545,10 @@
         const oldLv = mon.lv;
         mon.lv = targetLv;
         // Evolution check
-        if (DEX[mon.id].evo && mon.lv >= DEX[mon.id].evo.lv) {
+        const monDex = DEX[mon.id];
+        if (monDex && monDex.evo && mon.lv >= monDex.evo.lv) {
           const fromId = mon.id, fromName = mon.name;
-          const rawTo = DEX[mon.id].evo.to;
+          const rawTo = monDex.evo.to;
           const toId = Array.isArray(rawTo) ? rawTo[Math.floor(Math.random() * rawTo.length)] : rawTo;
           const toDex = DEX[toId];
           mon.id = toId;
@@ -2538,7 +2569,8 @@
           mon.hp = mon.stats.hp;
         }
         // New move check
-        const candLearn = [...DEX[mon.id].learn];
+        const afterDex = DEX[mon.id];
+        const candLearn = (afterDex && Array.isArray(afterDex.learn)) ? [...afterDex.learn] : [];
         if (mon.lv >= 40 && Math.floor(mon.lv / 5) > Math.floor(oldLv / 5)) {
           const tmPool = getCompatibleTMs(mon).filter(k => !mon.moves.includes(k));
           if (tmPool.length) {
@@ -2767,21 +2799,23 @@
           if (mon.moves.length < 4) {
             save.bp -= TM_COST;
             mon.moves.push(learnedKey);
+            setMoveLocked(mon, learnedKey, true);
             ensurePP(mon);
             mon.maxPp[learnedKey] = getMoveMaxPP(learnedKey);
             mon.pp[learnedKey] = mon.maxPp[learnedKey];
             sfxWin();
-            msgText = `✅ ${mon.name}이(가) [${newMvName}] 기술을 습득했습니다! (-${TM_COST} BP)`;
+            msgText = `✅ ${mon.name}이(가) [${newMvName}] 기술을 습득했습니다! 🔒자동 고정 (-${TM_COST} BP)`;
           } else {
             const res = await promptMoveLearn(mon, learnedKey, true);
             if (res && res.learned) {
               save.bp -= TM_COST;
+              setMoveLocked(mon, learnedKey, true);
               ensurePP(mon);
               mon.maxPp[learnedKey] = getMoveMaxPP(learnedKey);
               mon.pp[learnedKey] = mon.maxPp[learnedKey];
               sfxWin();
               const oldName = (MOVES[res.forgottenKey] && MOVES[res.forgottenKey].name) || res.forgottenKey;
-              msgText = `✅ ${mon.name}: [${oldName}] 빼고 → [${newMvName}] 습득 완료! (-${TM_COST} BP)`;
+              msgText = `✅ ${mon.name}: [${oldName}] 빼고 → [${newMvName}] 습득 완료! 🔒자동 고정 (-${TM_COST} BP)`;
             } else {
               msgText = `↩ ${mon.name}의 [${newMvName}] 습득을 취소했습니다. (BP 차감 없음)`;
             }
@@ -3130,7 +3164,10 @@
               <div class="text-[11px] text-slate-200 font-mono font-semibold mt-0.5">${statsLine(m.stats)}</div>
             </div>
           </div>
-          <div class="grid grid-cols-1 gap-1 text-[10px]">${(m.moves || []).map(mk => moveBadgeHTML(m, mk)).join('')}</div>
+          <div class="grid grid-cols-1 gap-1 text-[10px]">${(m.moves || []).map(mk => {
+            const mvLocked = isMoveLocked(m, mk);
+            return `<div class="flex items-center gap-1"><div class="flex-1 min-w-0">${moveBadgeHTML(m, mk)}</div><button type="button" data-mvlock="${mk}" title="${mvLocked ? '기술 고정 중 — 클릭하면 해제' : '클릭하면 이 기술을 고정 (자동모드·레벨업 교체 방지)'}" class="shrink-0 px-1.5 py-0.5 rounded text-[11px] leading-none border transition ${mvLocked ? 'bg-emerald-500/25 border-emerald-400/70 text-emerald-200' : 'bg-slate-800/80 border-slate-600/70 text-slate-400 hover:text-white hover:border-slate-400'}">${mvLocked ? '🔒' : '🔓'}</button></div>`;
+          }).join('')}</div>
           <div class="flex items-center justify-end gap-1 pt-0.5 border-t border-slate-700/60">
             <button type="button" data-ord="left" ${idx === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-[10px] font-bold text-white">◀</button>
             <button type="button" data-ord="right" ${idx === run.party.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-[10px] font-bold text-white">▶</button>
@@ -3145,6 +3182,21 @@
             document.getElementById('shop-msg').textContent = m.locked
               ? `☑ ${m.name}을(를) 파트너로 고정했습니다! (자동모드에서도 안 버려요)`
               : `☐ ${m.name}의 파트너 고정을 해제했습니다.`;
+            renderScoutScreen();
+          });
+        });
+        btn.querySelectorAll('[data-mvlock]').forEach(mb => {
+          mb.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            sfxClick();
+            const mk = mb.dataset.mvlock;
+            const nextLocked = !isMoveLocked(m, mk);
+            setMoveLocked(m, mk, nextLocked);
+            persist();
+            const mvName = (MOVES[mk] && MOVES[mk].name) || mk;
+            document.getElementById('shop-msg').textContent = nextLocked
+              ? `🔒 ${m.name}의 [${mvName}] 기술을 고정했습니다! (자동모드·교체 시 보호)`
+              : `🔓 ${m.name}의 [${mvName}] 기술 고정을 해제했습니다.`;
             renderScoutScreen();
           });
         });
@@ -5807,6 +5859,22 @@
       { id: 487, name: '기라티나', types: ['ghost','dragon'],    base: [150,100,120,100,120,90],moves: ['shadowBall','dragonPulse','auraSphere','earthPower'] },
       { id: 488, name: '크레세리아', types: ['psychic'],         base: [120,70,120,75,130,85],  moves: ['psychic','iceBeam','energyBall','recover'] },
     ];
+    // Register all Legendary Raid Pokémon in DEX so levelUpParty / calcStats / TM / MP hydrate never crash after catching
+    if (typeof DEX !== 'undefined') {
+      LEGENDARY_RAID_POOL.forEach(def => {
+        if (!DEX[def.id]) {
+          DEX[def.id] = {
+            id: def.id,
+            name: def.name,
+            types: [...def.types],
+            base: [...def.base],
+            evo: null,
+            learn: [],
+            isLegendary: true,
+          };
+        }
+      });
+    }
 
     // Spread moves that hit ALL other Pokémon on the field (including your own partner!) in 2:2 Double Battles
     const DOUBLE_SPREAD_MOVES = new Set([
@@ -5836,11 +5904,13 @@
         spe: calc(base[5], false),
       };
       const mon = {
+        uid: Math.random().toString(36).slice(2, 9),
         id: def.id, name: def.name, types: [...def.types], lv,
         base: [...base], stats, maxHp: stats.hp, hp: stats.hp,
         moves: validMoves.length ? validMoves : ['tackle'],
         item: null, status: null, statusTurns: 0, sashUsed: false, isLegendary: true,
         bonusStats: { hp:0, atk:0, def:0, spa:0, spd:0, spe:0 },
+        boosts: { atk:0, def:0, spa:0, spd:0, spe:0 },
       };
       if (typeof resetPP === 'function') resetPP(mon);
       return mon;
